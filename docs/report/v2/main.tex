@@ -1,0 +1,355 @@
+
+\documentclass[11pt,a4paper,fontset=none]{ctexart}
+\usepackage[top=2cm,bottom=2cm,left=2.10cm,right=2.10cm]{geometry}
+\usepackage{amsmath,graphicx,booktabs,tabularx,xcolor,hyperref}
+\IfFontExistsTF{Noto Serif CJK TC}{\setCJKmainfont{Noto Serif CJK TC}}{%
+\IfFontExistsTF{Microsoft JhengHei}{\setCJKmainfont{Microsoft JhengHei}}{\setCJKmainfont{FandolSong-Regular}}}
+\definecolor{navy}{HTML}{1B2A4A}
+\definecolor{teal}{HTML}{117571}
+\hypersetup{hypertexnames=false,colorlinks=true,linkcolor=navy,urlcolor=teal,citecolor=teal,pdftitle={熱路面下現海市蜃樓的成像、熱層反推與模型誤差}}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.25}
+\renewcommand{\emph}[1]{#1}
+\setcounter{tocdepth}{2}
+\newcommand{\studyfig}[3]{\begin{figure}[!ht]\centering
+\includegraphics[width=#2\linewidth]{figures/#1.png}\caption{#3}\end{figure}}
+\newcommand{\tabletitle}[1]{\refstepcounter{table}{\bfseries 表 \thetable}\quad #1\par\smallskip}
+\pagestyle{plain}
+\begin{document}
+\renewcommand{\contentsname}{目錄}
+\renewcommand{\refname}{參考文獻}
+\renewcommand{\figurename}{圖}
+\begin{titlepage}
+\thispagestyle{empty}\vspace*{2.2cm}
+\noindent{\large\bfseries\color{teal} 普通物理期末專題研究報告}\par\vspace{1.4cm}
+\noindent{\huge\bfseries\color{navy} 熱路面下現海市蜃樓\\[7pt]的成像、熱層反推與模型誤差}
+\par\vspace{.65cm}\noindent\textcolor{teal}{\rule{.96\linewidth}{.55pt}}\par\vspace{.45cm}
+\noindent{\Large Ray Tracing of Inferior Mirages}\par\vspace{.35cm}
+\noindent{\large 近地折射率、正倒像與遠距觀測條件}
+\vfill\noindent 研究版 v2.00\par\noindent 2026 年 12 月 24 日
+\end{titlepage}
+\pagenumbering{roman}
+\section*{摘要}
+在烈日下，遠處熱路面常出現積水般的亮帶。亮帶的近緣只是光線折射的一項觀測量：即使近緣完全相同，遠景的倒像仍可能出現或消失。本研究由 Fermat 原理建立平面及球面大氣的射線方程，用解析直線、拋物線、去奇異化轉向積分和獨立的 RK4 射線族驗證數值模型。
+
+在背景 30~°C、地面空氣高 20~K、熱層尺度 2~cm、眼高 0.5~m 的平路基準，近緣為 87.62~m。物距 280~m、物高 0.65~m 時，正倒像角距為 0.2725°。14,160 個物點與觀測條件表明正倒像共存區會隨眼高與物距改變。使用相同近緣反推的 68 組不同剖面中，56 組對該物點給出雙像，12 組只有正像。公開海面經緯儀表格的九組光學地平線俯角，比無大氣球面基準大 0.325--0.851~mrad；海面觀測提供角度量級，公路現場模型仍需同步測溫與攝影檢驗。
+
+最粗的中點常值模型在十四條可轉向射線中漏判九條。1280 層時，追到轉向的案例之距離誤差 P95 由常值法 5.55~m 降至層內線性法 8.01~mm。控制假設下的近緣中央 95\% 模擬區間為 83.14--92.60~m。球面中 0.5~m 眼高的幾何地平線約 2.524~km，因此 10~km 的表觀路面交點需要更高的觀測位置。
+
+\medskip\noindent\textbf{關鍵詞}\quad 下現蜃景、梯度折射率、折疊焦散、熱層反推、靜力大氣、數值分層
+\clearpage\tableofcontents\clearpage
+\section*{符號與物理常數}
+\addcontentsline{toc}{section}{符號與物理常數}
+\noindent\begin{tabularx}{\linewidth}{l l >{\raggedright\arraybackslash}X}
+\toprule 符號 & 單位 & 定義及採用值\\\midrule
+$x,z$ & m & 水平朝遠景及距路面向上的座標。\\
+$h_e$ & m & 眼高。基準 0.50 m 參照熱路面文獻模擬\cite{road}。\\
+$x_s,z_s$ & m & 實際物點距離與高度。\\
+$x_t,z_t$ & m & 光路最低點的位置。\\
+$D$ & m & 視線直線延長後的第一路面交點，球面以地面弧長計。\\
+$\alpha,\beta$ & rad & 觀測仰角向上為正，俯角 $\beta=-\alpha$。\\
+$\beta_c$ & rad & 平路擦地的臨界俯角。\\
+$q$ & 1 或 m & 平面 $n\cos\alpha$ 或球面 $nr\cos\alpha$。\\
+$T_\infty$ & K & 背景氣溫 303.15 K，本研究選定值。\\
+$\Delta T,H$ & K、m & 接地空氣和背景溫差與近地尺度。基準 20 K、0.02 m\cite{road}。\\
+$A$ & K/Pa & 可見光乾空氣係數 $7.872\times10^{-7}$，原文係數轉為 Pa\cite{road}。\\
+$P_0$ & Pa & 標準氣壓 101\,325 Pa，本研究選定值。\\
+$R$ & m & 平均地球半徑 $6.371\times10^6$\cite{radius}。\\
+$g,R_a$ & SI & 標準重力 9.80665~m\,s$^{-2}$ 與乾空氣氣體常數 287.05~J\,kg$^{-1}$\,K$^{-1}$\cite{air}。\\
+$M_\alpha$ & rad/m & 固定物距下的角放大率 $d\alpha/dz_s$。\\\bottomrule
+\end{tabularx}
+\par 內部計算用 SI；以度、毫弧度或毫米呈現者附標示。模型的地面溫度指接地空氣邊界，實測柏油表面溫度另有物理意義。
+
+\clearpage\pagenumbering{arabic}
+\section{緒論與研究設計}
+\subsection{從光路轉向到真正成像}
+光線在熱層上轉向是初值問題；指定物點到眼睛是否有一路或多路是邊值問題。本研究利用光路可逆性，由眼睛沿不同仰角反向發射射線，在遠方垂直面找對應物點。同一物高的射線只有一條時只有單像；若有兩條、角放大率符號相反，便可形成正倒雙像。遠方如積水的亮帶還取決於背景、湍流、道路起伏和掠射散射。公路研究觀察到起伏可產生破碎條紋與局部正像\cite{road}，冬季路面場景亦有表面光學所致的類似外觀\cite{zhou}。
+
+\subsection{五項定量研究問題}
+\begin{enumerate}
+\item 氣溫和折射率如何隨高度改變？哪些入射俯角和熱層梯度可在地面以上轉向？
+\item 指定物距、物高、眼高後，哪些組合有正像、倒像或不可見區？折疊焦散在哪裡？
+\item 若只知道表觀近緣，能否分辨熱層厚度？加入同一物點的雙像角距會得到哪些額外約束？
+\item 100 m、1 km、10 km 的表觀交點有哪些平面與球面可行條件？
+\item 各層厚與各入射角的事件和距離誤差是多少？分層、觀測輸入及剖面簡化各影響哪個可觀測量？
+\end{enumerate}
+
+\subsection{數值實驗與外部觀測}
+主模型的溫度剖面參數來自公開公路文獻的模擬條件。海面經緯儀角度用於比較幾何基準與實際角度，機場觀測提供公里尺度物距對照。遠景、轉向點與表觀路面交點分開計算。大氣剖面採水平且平穩；解析驗證檢查指定方程的正確實作，實地預測則取決於是否有同時空量得的氣溫、風和地形。
+
+\clearpage
+\section{物理理論模型}
+\subsection{Fermat 原理、臨界角與近緣}
+固定波長下，射線令光學長度 $\int n\,ds$ 平穩。平面分層 $n=n(z)$，以 $x$ 參數化後 $L=n(z)\sqrt{1+(dz/dx)^2}$。由 $L$ 不顯含 $x$ 可得
+\begin{equation}
+q=\frac{n(z)}{\sqrt{1+(dz/dx)^2}}=n(z)\cos\alpha,\qquad
+\frac{dz}{dx}=\tan\alpha,\qquad
+\frac{d\alpha}{dx}=\frac{1}{n}\frac{dn}{dz}.
+\end{equation}
+若 $n(z)$ 向上嚴格增加，下行射線進入低折射率區，$\alpha$ 隨 $x$ 增加。轉向點滿足 $q=n(z_t)$。擦地與表觀近緣分別為
+\[
+\beta_c=\arccos \!\left(\frac{n(0)}{n(h_e)}\right),\quad D_c=\frac{h_e}{\tan\beta_c}.
+\]
+$0<\beta<\beta_c$ 在地面上轉向，$\beta>\beta_c$ 觸地。令 $\Delta n=n(h_e)-n(0)$，在小角與小折射率差時 $\beta_c^2\simeq2\Delta n/n(h_e)$，因此近緣對剖面主要提供一個兩端折射率差的約束。
+
+\subsection{配對溫度剖面與折射率}
+乾空氣可見光近似 $n-1=AP/T$。NIST 的完整計算另處理濕度、色散和氣體非理想項\cite{nist}。本研究固定 $A$，指數剖面參照公開公路研究；有理式作為本文的結構對照：
+\[
+T_E(z)=T_\infty+\Delta T\,e^{-z/H},\qquad
+T_R(z)=T_\infty+\Delta T(1+z/(2H))^{-2}.
+\]
+兩式地面氣溫、地面梯度 $-\Delta T/H$ 及遠場極限相同，尾端衰減不同。$H$ 在兩式具有一致的局部斜率定義；在指數式也代表 e-folding 高度。近地層的真實剖面及粗糙遮蔽可能更複雜\cite{young}。
+\studyfig{01_profiles}{.95}{同地面溫差與地面梯度的剖面對照，$\Delta T=20$ K、$H=0.02$ m。}
+
+\clearpage
+\subsection{球面靜力與可見幾何}
+用 $r=R+z$ 與地心角 $\phi$ 描述球面。角向對稱給出 $q=nr\cos\alpha$。令 $x=R\phi$ 則
+\[
+\frac{dz}{dx}=\frac rR\tan\alpha,\qquad
+\frac{d\alpha}{dx}=\frac rR\,\frac{n'}{n}+\frac1R,\qquad
+P(z)=P_0\exp\!\left[-\frac{g}{R_a}\int_0^z \frac{dz'}{T(z')}\right].
+\]
+最後一式由乾空氣狀態式代入靜力方程後積分得到。第一地面交點的俯角為
+\begin{equation}
+\tan\beta=\frac{h_e+R(1-\cos\phi)}{R\sin\phi},\qquad
+D\le R\arccos\!\left(\frac R{R+h_e}\right).
+\end{equation}
+轉向另解 $q=n(z_t)(R+z_t)$。距離上限只約束視線的第一路面交點；高於地表的遠物可以有不同的可見範圍。
+
+\begin{center}\small
+\tabletitle{熱層、地球曲率與氣壓的量級}
+\begin{tabularx}{.96\linewidth}{l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}\toprule
+效應 & 基準量級 & 判讀\\\midrule
+熱層梯度 & $z=0$ 時 $dn/dz\approx7.64\times10^{-4}$~m$^{-1}$ & 近地熱層中的主要彎光項。\\
+球面曲率 & $1/R=1.57\times10^{-7}$~m$^{-1}$ & 傳播距離長時，影響第一路面交點。\\
+背景靜力 & 30 °C 附近，$|dn/dz|\approx3.0\times10^{-8}$~m$^{-1}$ & 近地強熱層中小，弱溫差遠距反推需保留。\\
+切線落差 & $D^2/(2R)$；100 m、1 km、10 km 約 0.00078、0.078、7.85 m & 用落差與眼高之比評估平面近似。\\
+\bottomrule\end{tabularx}
+\end{center}
+
+\subsection{角映射、折疊與可見性}
+在固定物距 $x_s$ 計算 $z_s(\alpha)$。同一目標高度和該曲線的交點是不同的像角。$dz_s/d\alpha$ 的正負對應正倒像， $M_\alpha$ 是它的倒數。局部極小處 $dz_s/d\alpha=0$，兩根合併，是本文的折疊焦散。該處的幾何放大率形式上變大，實際成像受光圈、模糊、景物對比與湍流約束。相關觀測分類與焦散見 \cite{regions,locus}。
+
+\clearpage
+\section{數值方法與收斂驗證}
+\subsection{解析特例與連續轉向積分}
+光線以四階 Runge--Kutta 法積分到指定物平面。單光線觸地時，以跨界步的三次 Hermite 高度插值定位。成像射線族在時步終點低於路面時移除，並以角網與步長雙重加密檢驗代表物點。連續基準直接解轉向高度後積分
+\[
+x_t=\int_{z_t}^{h_e}\frac{q\,dz}{\sqrt{n(z)^2-q^2}}.
+\]
+令 $z=z_t+u^2$ 消去轉向端的平方根奇異性。基準 0.28° 的最低點位於 6.547906 mm、106.839773 m。Simpson 4096 與 8192 格的距離差低於 $10^{-8}$ m；獨立 RK4 解的轉向位置與此相差約 $1.10\times10^{-7}$ m。
+
+均勻空氣的解析射線為直線，終點高度差約 $1.39\times10^{-16}$ m。對 $n^2=n_e^2+k(z-h_e)$，有 $z''=k/(2q^2)$，解析解為 $z=h_e+x\tan\alpha_0+kx^2/(4q^2)$。以 8、16、32、64 步積分 35 m 時，終點高度誤差為 $7.35\times10^{-11}$、$4.32\times10^{-12}$、$2.61\times10^{-13}$、$1.57\times10^{-14}$ m，觀察到 4.05--4.09 階。
+
+\begin{center}\small
+\tabletitle{280 m 代表目標的角網加密檢驗}
+\begin{tabular}{rrrrrr}\toprule
+角網倍率 & $\Delta x$ (m) & 倒像 (°) & 正像 (°) & 最大角差 (°) & 折疊物高 (m)\\\midrule
+1 & 0.75 & -0.24177131 & 0.03069416 & 2.12e-09 & 0.04923026 \\
+2 & 0.375 & -0.24177130 & 0.03069416 & 4.90e-09 & 0.04923038 \\
+4 & 0.1875 & -0.24177131 & 0.03069416 & 2.33e-10 & 0.04923039 \\
+\bottomrule\end{tabular}
+\end{center}
+代表條件為眼高 0.5 m、物距 280 m、物高 0.65 m。最大角差以單光線角度求根作比較；表中兩個最高解析度的折疊物高差小於 $10^{-4}$ m。另在四眼高、四物距與五物高中將角網密度加倍、水平步長減半，80 格中 80 格的正倒像分類一致。分類圖仍可能跨過窄分界，統計只對指定格網成立。
+
+\subsection{分層求解方式}
+中點常值法逐層使用固定 $n$ 並定位到界面。層內線性法以端點的 $n^2$ 內插，轉向層可直接求解。在任一線性段
+\[
+\Delta x=\frac{2q\Delta z}{\sqrt{n_{\text{上}}^2-q^2}+\sqrt{n_{\text{下}}^2-q^2}}.
+\]
+兩法在各自的起始層設定同一入射角，中點法使用中點折射率初始化 $q$，線性法起始端點對齊眼高。角度測試使用 14 條真值可轉向與 2 條觸地射線、8 組分層數、2 種方法，共 256 例，統計保留漏判及有號誤差。
+
+\clearpage
+\subsection{全角掃描的漏判及距離誤差}
+\studyfig{08_layer_risk}{.96}{左：14 條可轉向射線的漏判數。右：各方法成功轉向樣本的距離絕對誤差 P95。每組另有兩條觸地對照。}
+\begin{center}\small
+\tabletitle{分層漏判與成功轉向距離誤差}
+\begin{tabular}{rrrrrrr}\toprule
+ & \multicolumn{3}{c}{中點常值法} & \multicolumn{3}{c}{層內線性 $n^2$}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+層數 & 漏判 & 中位 (m) & P95 (m) & 漏判 & 中位 (m) & P95 (m)\\\midrule
+10 & 9 & 15.51 & 48.07 & 0 & 4.029 & 13.84 \\
+20 & 6 & 8.697 & 18.87 & 0 & 1.452 & 4.488 \\
+40 & 5 & 4.208 & 12.12 & 0 & 0.4778 & 1.537 \\
+80 & 4 & 3.197 & 11.85 & 0 & 0.1824 & 0.4752 \\
+160 & 3 & 2.358 & 7.443 & 0 & 0.05918 & 0.322 \\
+320 & 1 & 1.014 & 5.599 & 0 & 0.01369 & 0.06442 \\
+640 & 0 & 0.8901 & 7.163 & 0 & 0.005828 & 0.0361 \\
+1280 & 0 & 0.5952 & 5.548 & 0 & 0.002096 & 0.008013 \\
+\bottomrule\end{tabular}
+\end{center}
+在十層網格中，常值法只成功定位五條轉向，其 P95 的分母為五；線性法成功定位十四條。兩種方法皆沒有把觸地對照誤判為轉向。轉向附近小分母放大水平誤差，加密常值網格時，界面相對真實轉向點的位移能造成局部反彈。1280 層皆找到十四個轉向點，可以直接對比 5.548 m 與 0.00801 m 的 P95，約差 693 倍。個別 0.28° 範例的 0.629 m 對 1.94 mm 見附錄，分母是單條射線。
+
+\clearpage
+\section{公開觀測與外部基線}
+\subsection{欄位、納入規則與文獻設定}
+Fraser 表 I 提供公開的儀器高度、光學地平線與折疊俯角\cite{fraser}。逐列擷取日期、時刻、目標代號和三個量測欄，九筆全部保留；同日量測可能相關。原作者算得的溫差和預測距離未當作量測欄使用。本文從儀器高度算無大氣球面切線作反事實。公路光路採 van der Werf 圖 3 公開的近地尺度、溫差與眼高作模擬條件\cite{road}。
+\studyfig{10_field}{.96}{公開角資料。左：幾何基準與光學地平線。右：同列光學地平線和折疊的角距。}
+
+\subsection{角度偏差、有效折射率差與外推限制}
+觀測光學地平線俯角比球面無大氣幾何值大 0.325--0.851 mrad，平均有號差 0.483 mrad，RMSE 0.502 mrad。九筆觀測的光學地平線至折疊角距為 0.20--0.63 mrad。若把光學地平線視為球面擦地，可用
+\[
+\Delta n/n_e=1-(1+h_e/R)\cos\beta_{\rm opt}
+\]
+估算曲率校正後的有效差，該批約 0.17--0.74 ppm。遮蔽導致地平線偏移時，代理值會受影響。這裡的 RMSE 指光學讀值與無大氣幾何基準的差。
+
+公路文獻在眼高 1 m、背景 300 K、地面 320 K 給出約 175 m 的理想近緣，照片裡約 160 m 的反射特徵伴隨局部路面起伏\cite{road}。同眼高下本文基準算得約 175.2 m。Vollmer 等人在機場同時拍攝了約 1--3.4 km 物距的可見光與紅外蜃景\cite{vollmer}。這些案例提供各自的觀測尺度；跨表面或跨物理量的差不合成預測誤差。
+
+\clearpage
+\section{基準光路、雙像分區與焦散}
+\subsection{受控反事實與代表物點}
+基準在 0、2、10 cm 處的折射率約為 1.00024683、1.00025688、1.00026300。移除熱梯度可移除平路的內部轉向。固定 20 K 時，0.18° 和 0.28° 轉向，0.38° 觸地。固定 0.28° 時，10 K 觸地，20 K 與 30 K 轉向，後者更早上彎且最低點較高。
+\studyfig{02_rays}{.95}{左固定溫差掃描俯角，右固定俯角、改變溫差並放大轉向附近。}
+
+眼高 0.5 m、物距 280 m、物高 0.65 m 時，像角為 $+0.03069^\circ$ 與 $-0.24177^\circ$，差 0.2725°；物高對仰角斜率各為 $+4.89$ 和 $-4.53$ m/度。有號角放大率約 $+0.205$ 和 $-0.221$ 度/m。倒像射線最低點高度 12.66 mm，視線延長至路面約 118.5 m。
+\studyfig{03_two_images}{.95}{同一物點的兩條光路，以及兩像位於物高—像角映射的不同斜率分支。}
+
+\clearpage
+\subsection{成像區、眼高與折疊位置}
+使用四種眼高、60 個物距和 59 個物高，共 14,160 個網格條件。基準眼高 0.5 m 的折疊物高從 100 m 時的 3.35 mm，向遠處升到 280 m 的 49.23 mm、650 m 的 86.21 mm。折疊角向水平線靠近，近地部分可先失去像，物點較高時仍有雙像。
+\studyfig{05_fold}{.95}{左：眼高 0.5 m 的像角映射。右：不同眼高的折疊物高。未畫的區段未找到映射內部極小點或超出縱軸。}
+\studyfig{04_visibility}{.95}{兩個眼高的可見性分區。紅點為 280 m、0.65 m。以角映射的根數及其局部斜率判定。}
+\begin{center}\small
+\tabletitle{成像分類在 14,160 個測試格點的分布}
+\begin{tabular}{rrrrrr}\toprule 眼高 (m) & 無像 & 僅正像 & 僅倒像 & 正倒雙像 & 合計\\\midrule
+0.25 & 127 & 795 & 0 & 2618 & 3540 \\
+0.5 & 52 & 1054 & 0 & 2434 & 3540 \\
+1.0 & 7 & 1571 & 0 & 1962 & 3540 \\
+1.5 & 0 & 2089 & 0 & 1451 & 3540 \\
+\bottomrule\end{tabular}
+\end{center}
+四組均無僅倒像格點，這是本剖面與觀測網格的結果。角域覆蓋本次眼高、物距與物高範圍內的直達視線，離散角網及步長仍可能漏掉極窄的像分支。文獻有其他剖面與物點位置的觀測分區\cite{regions}。相圖所示為光路連通性，實際亮度另取決於場景和大氣條件。
+
+\clearpage
+\section{熱層反推與公里尺度觀測}
+\subsection{相同近緣的多解性}
+固定 $D_c=87.62$ m、眼高、背景氣溫及氣壓。對兩種剖面各取 34 個對數尺度 $H=0.006$--0.35 m，逐一解可重現 $D_c$ 的溫差。68 組近緣誤差均在 $10^{-9}$ m 內，這是演算法容許值。固定 280 m、0.65 m 的物點後，56 組可見雙像，角距為 0.268--0.313°；12 組僅可見正像。若固定同一 $\Delta T=20$ K 和 $H=0.02$ m，兩種剖面的近緣只差約 0.26 m。
+\studyfig{06_inverse}{.96}{相容近緣的解族及雙像角距。有角距點代表對指定物點存在兩像。}
+\begin{center}\small
+\tabletitle{相同近緣下的代表剖面與成像條件}
+\begin{tabular}{lrrrrr}\toprule
+剖面 & $H$ (m) & $\Delta T$ (K) & 折疊物高 (m) & 影像數 & 角距 (°)\\\midrule
+指數 & 0.0060 & 20.000 & 0.014 & 2 & 0.2679 \\
+指數 & 0.0233 & 20.000 & 0.058 & 2 & 0.2736 \\
+指數 & 0.0902 & 20.090 & 0.237 & 2 & 0.3003 \\
+指數 & 0.3500 & 27.499 & — & 1 & — \\
+有理式 & 0.0060 & 20.012 & 0.027 & 2 & 0.2706 \\
+有理式 & 0.0233 & 20.166 & 0.094 & 2 & 0.2799 \\
+有理式 & 0.0902 & 21.738 & 0.269 & 2 & 0.2886 \\
+有理式 & 0.3500 & 32.658 & 0.449 & 1 & — \\
+\bottomrule\end{tabular}
+\end{center}
+表中列每個剖面的第 1、12、23、34 個尺度。若另要求雙像角距與基準 0.2725° 相差不超過 0.01°，68 組中保留 31 組，篩出的 $H$ 仍跨 0.006--0.043 m。角距曲線重疊及非單調時，單添角距未必能唯一決定剖面。可增加另一物距的像角或另一眼高下的近緣。
+
+\clearpage
+\subsection{100 m、1 km、10 km 的條件}
+\begingroup
+\renewcommand{\arraystretch}{1.06}
+固定轉向高度 5 mm，反推可匹配表觀路面交點的溫差。下表取 $H=0.02$ m；另有擦地 $z_t=0$ 的比較資料。表觀交點與實際光路最低點的位置可以不同。
+\begin{center}\small
+\tabletitle{固定 5 mm 轉向及 2 cm 尺度的反推案例}
+\begin{tabular}{lrrrrl}\toprule 路面 & $D$ (m) & 眼高 (m) & 俯角 (°) & $\Delta T$ (K) & $x_t$ (m)\\\midrule
+平面 & 100 & 0.5 & 0.28648 & 19.42 & 104.7 \\
+球面 & 100 & 0.5 & 0.28693 & 19.381 & 104.7 \\
+平面 & 1,000 & 0.5 & 0.02865 & 0.18506 & 1,045.5 \\
+球面 & 1,000 & 0.5 & 0.03314 & 0.1544 & 1,015.3 \\
+平面 & 10,000 & 0.5 & 0.00286 & 0.0018498 & 10,454.5 \\
+球面 & 10,000 & 0.5 & — & — & 地平線外 \\
+球面 & 10,000 & 20 & 0.15956 & 1.9799 & 9,071.9 \\
+\bottomrule\end{tabular}
+\end{center}
+以 0.5 m 眼高觀察球面，10 km 超過 2.524 km 的幾何地平線。10 km 第一交點的眼高切線下限為 $R[\sec(D/R)-1]\approx7.85$ m。保持相同尺度時，提高眼高得到下列條件：
+\begin{center}\small
+\tabletitle{10 km 表觀交點的球面條件}
+\begin{tabular}{rrrr}\toprule 眼高 (m) & 地平線 (km) & 俯角 (°) & 5 mm 轉向 $\Delta T$ (K)\\\midrule
+8 & 10.096 & 0.09080 & 0.3522 \\
+10 & 11.288 & 0.10226 & 0.4742 \\
+15 & 13.825 & 0.13091 & 1.0396 \\
+20 & 15.964 & 0.15956 & 1.9799 \\
+\bottomrule\end{tabular}
+\end{center}
+\studyfig{07_distance}{.82}{球面下的幾何可行上限與 $H=0.02$ m 的溫差。只在 $0\le\Delta T\le70$ K 的約束範圍內列解。}
+十個眼高、三種尺度的球面掃描把幾何無解和溫差窗外分開：
+\begin{center}\small
+\tabletitle{90 組球面條件的可行性分類}
+\begin{tabular}{rrrrr}\toprule $D$ (m) & 可行 & 地平線外 & 溫差窗外 & 合計\\\midrule
+100 & 6 & 0 & 24 & 30 \\
+1,000 & 21 & 0 & 9 & 30 \\
+10,000 & 12 & 18 & 0 & 30 \\
+\bottomrule\end{tabular}
+\end{center}
+\endgroup
+
+\clearpage
+\section{敏感度、誤差預算與實測設計}
+\subsection{輸入擾動與角度讀值}
+以基準值為中心：眼高 $\pm0.01$ m、地面溫差 $\pm2$ K、尺度 $\pm0.004$ m、背景溫度 $\pm2$ K、氣壓 $\pm800$ Pa。各項採獨立均勻擾動，種子 20261224，使用 12,000 組。單變量以相同樣本逐一固定其他參數。另假設角線讀值 $\pm0.01^\circ$ 均勻擾動，計算近緣讀值的 95\% 模擬區間。數值為對應假設下的經驗分位數。
+\begin{center}\small
+\tabletitle{近緣對各擾動的模擬分布}
+\begin{tabular}{lrrrr}\toprule 來源 & P2.5 (m) & 中位 (m) & P97.5 (m) & 標準差 (m)\\\midrule
+五項聯合 & 83.137 & 87.683 & 92.601 & 2.61 \\
+眼高 & 85.955 & 87.629 & 89.293 & 1.02 \\
+地面溫差 & 83.975 & 87.685 & 91.840 & 2.38 \\
+熱層尺度 & 87.624 & 87.624 & 87.624 & 9.43e-09 \\
+背景氣溫 & 87.092 & 87.612 & 88.155 & 0.325 \\
+氣壓 & 87.298 & 87.625 & 87.955 & 0.2 \\
+角線讀值 & 85.143 & 87.597 & 90.254 & 1.54 \\
+\bottomrule\end{tabular}
+\end{center}
+\studyfig{11_uncertainty}{.96}{左：近緣的中央 95\% 模擬區間。右：12,000 組聯合擾動所得近緣分布。}
+基準眼高約為熱層尺度 25 倍，眼高端折射率接近背景。小幅改變 $H$ 幾乎不移動近緣；全尺度反推卻顯示 $H$ 可改變成像。所設範圍內近緣對溫差和眼高較敏感。角度單獨擾動的區間 85.14--90.25 m；平面小角下近似 $\delta D\approx -D^2\delta\beta/h_e$，遠距的角度量測要求更嚴格。
+
+\clearpage
+\subsection{三層誤差預算}
+\begin{center}\small
+\tabletitle{數值、觀測輸入與模型的誤差預算}
+\begin{tabularx}{.98\linewidth}{l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}\toprule
+層級 & 代表量級 & 適用判斷\\\midrule
+數值積分 & 完整基準轉向距離 RK4 和連續積分差約 $1.10\times10^{-7}$ m。 & 驗證射線方程與事件求解的一致性。\\
+數值分層 & 1280 層全角 P95 為 5.548 m 對 0.00801 m；粗層會漏判。 & 離散剖面在近臨界角的定位和分類誤差。\\
+輸入量測 & 近緣聯合區間 83.14--92.60 m；角讀值區間 85.14--90.25 m。 & 取決於預設擾動範圍和相互獨立假設。\\
+物理剖面 & 同近緣的剖面可產生一到兩個像。 & 單一近緣無法區分熱層尾端；需新增物點角度。\\
+幾何模型 & 球面 10 km 時相對切線落差約 7.85 m。 & 評估遠距第一地面交點，局部起伏須另測。\\
+外部基準 & 海面光學地平線和無大氣基準平均差 0.483 mrad。 & 外場角度量級，受場景及取樣條件限制。\\
+\bottomrule\end{tabularx}
+\end{center}
+
+\subsection{外場量測與後續驗證}
+在可安全架設設備的封閉場地，以已知高度的垂直目標作物點。設兩個相機高度與兩處物距，量測相機水平零點、道路縱向高程、風和氣壓。同步記錄靠近路面 5、10、20、50、100 mm 與眼高處的遮輻射空氣溫度。自畫面量近緣俯角、正倒像角及遮蔽位置。用部分時段校準剖面，保留另一天或另兩種相機位置作外部檢驗，以相同物點的角度偏差、MAE、RMSE 報告並保存未成像條件。量測規格應先由預期角距及設備角解析度確定。
+
+\section{結論}
+基準熱路面模型的臨界俯角約 0.327°，眼高 0.5 m 的表觀近緣約 88 m。倒像是否存在還取決於整條剖面和物點幾何。相同近緣的 68 組反推剖面對同一物點產生一像或兩像，因此觀測須加入其他物距或角度才有機會縮小解族。公里尺度的第一路面交點需檢查眼高與曲率。垂直層內線性法改善全角分層誤差與漏判風險，外場誤差仍主要由環境與觀測條件界定。
+
+\clearpage\appendix
+\section{重現方式與補充數據}
+於根目錄執行 \textbf{python main\_v2.py} 以重建 CSV、雙軌圖片、LaTeX、PDF 與可編輯簡報。原始角資料來源、欄位與資料口徑見 \textbf{data/raw/README.md}。輸出保存完整格網與失敗案例。
+\begin{center}\small
+\tabletitle{第二版可重現數據}
+\begin{tabularx}{.97\linewidth}{l l X}\toprule
+CSV 組別 & 列數 & 內容\\\midrule
+visibility, fold & 14,160、240 & 成像格網及折疊座標。\\
+angular\_slices, ray\_verification & 5,764、3 & 各物平面像角映射及代表根加密。\\
+grid\_verification & 80 & 成像分類的角網與步長交叉檢查。\\
+inverse, spherical\_grid & 68、90 & 同近緣解族和遠距條件。\\
+layer\_risk & 256 & 含漏判、事件位置與有號誤差。\\
+input\_draws, input\_budget & 12,000、7 & 情境輸入、輸出與分位數。\\
+fraser\_comparison & 9 & 公開角讀值及幾何基線對照。\\
+\bottomrule\end{tabularx}
+\end{center}
+\studyfig{09_layer_reference}{.95}{單條 0.28° 代表射線的轉向高度和距離誤差。常值法漏判的兩個粗層沒有定義上述誤差，仍保留在表。}
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{road} S. Y. van der Werf, Noninverted images in inferior mirages, \emph{Applied Optics} 50, F12--F15 (2011). \href{https://siebrenvanderwerf.nl/docs/2011_AsphaltMirage_AO.pdf}{公開全文}.
+\bibitem{fraser} A. B. Fraser, Simple solution for obtaining a temperature profile from the inferior mirage, \emph{Applied Optics} 18, 1724--1731 (1979). \href{https://doi.org/10.1364/AO.18.001724}{DOI 10.1364/AO.18.001724}. 表 I 為角資料來源。
+\bibitem{regions} A. Cruzado, A. Cesanelli, and C. A. Paola, Light refraction in the earth's atmosphere II. Inferior mirages: regions for images and objects observation, \emph{Revista Mexicana de Física} 69, 061303 (2023). \href{https://doi.org/10.31349/RevMexFis.69.061303}{DOI 10.31349/RevMexFis.69.061303}.
+\bibitem{locus} C. A. Paola, A. Cruzado, and A. Cesanelli, Light refraction in the Earth's atmosphere III. Inferior mirages: images locus, \emph{Revista Mexicana de Física} 70, 031301 (2024). \href{https://doi.org/10.31349/revmexfis.70.031301}{DOI 10.31349/revmexfis.70.031301}.
+\bibitem{young} A. T. Young, Inferior mirages: an improved model, \emph{Applied Optics} 54, B170--B176 (2015). \href{https://doi.org/10.1364/AO.54.00B170}{DOI 10.1364/AO.54.00B170}.
+\bibitem{vollmer} M. Vollmer, J. A. Shaw, and P. W. Nugent, Visible and invisible mirages: comparing inferior mirages in the visible and thermal infrared, \emph{Applied Optics} 54, B76--B84 (2015). \href{https://doi.org/10.1364/AO.54.000B76}{DOI 10.1364/AO.54.000B76}.
+\bibitem{zhou} H. Zhou et al., Road surface mirage: A bunch of hot air?, \emph{Chinese Science Bulletin} 56, 962--968 (2011). \href{https://doi.org/10.1007/s11434-011-4347-9}{DOI 10.1007/s11434-011-4347-9}.
+\bibitem{nist} NIST, Index of Refraction of Air, Engineering Metrology Toolbox. \href{https://emtoolbox.nist.gov/wavelength/documentation.asp}{技術說明}.
+\bibitem{radius} NASA NSSDC, Sun Fact Sheet, Earth comparison column. \href{https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html}{地球平均半徑}.
+\bibitem{air} NASA Glenn, Earth Atmosphere Model, Metric Units. \href{https://www.grc.nasa.gov/www/k-12/airplane/atmosmet.html}{標準大氣與狀態式}.
+\end{thebibliography}
+\end{document}

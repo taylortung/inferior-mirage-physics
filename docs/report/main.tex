@@ -1,0 +1,106 @@
+\documentclass[11pt,a4paper,fontset=none]{ctexart}
+\usepackage[margin=1.65cm,top=1.4cm,bottom=1.65cm]{geometry}
+\usepackage{booktabs,tabularx,graphicx,amsmath,xcolor,hyperref}
+\IfFontExistsTF{Noto Serif CJK TC}{\setCJKmainfont{Noto Serif CJK TC}}{%
+  \IfFontExistsTF{Microsoft JhengHei}{\setCJKmainfont{Microsoft JhengHei}}{\setCJKmainfont{FandolSong-Regular}}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\definecolor{navy}{HTML}{1B2A4A}
+\hypersetup{colorlinks=true,urlcolor=navy}
+\begin{document}
+{\LARGE\bfseries\color{navy} 熱路面上的下現海市蜃樓}\par\medskip
+{\large 梯度折射率光線追跡、成像條件與分層誤差}\par
+{ 大學物理期末專題　｜　2026 年 12 月 24 日}\par
+{\large\bfseries 摘要}\par
+{ 本文以公開熱路面研究的參數建立乾空氣折射率剖面，由觀測者反向追跡光線。背景 30 \ensuremath{{}^{\circ}}C、地面空氣高 20 K、熱層尺度 2 cm、眼高 0.5 m 時，基準臨界俯角為 0.327\ensuremath{{}^{\circ}}，表觀近緣為 87.6 m。距離 280 m、高度 0.65 m 的物點同時形成正像與下方倒像。球面模型中，0.5 m 眼高的幾何地平線約為 2.52 km，10 km 的路面表觀位置需改變觀測條件。最細網格的層內線性法將轉向距離誤差從 0.629 m 降到 1.94 mm。}\par
+{\large\bfseries 研究問題}\par
+{ 一、空氣溫度隨高度如何改變折射率？哪些入射俯角會使光線在觸地前轉向？}\par
+{ 二、地面溫差、熱層厚度和眼高如何影響近緣？能否由同一物點得到正像和倒像？}\par
+{ 三、100 m、1 km、10 km 的表觀路面位置各需要什麼條件？曲率如何改變可行範圍？}\par
+{ 四、垂直分層帶來多少轉向高度、轉向距離誤差？線性插值可改善多少？}\par
+{\large\bfseries 距離與座標}\par
+{ 觀測者位於 (0,h\textsubscript{e})，x 水平朝遠景，z 向上，平面路面為 z = 0。視角 \ensuremath{\alpha} 從水平線起算，向上為正；俯角 \ensuremath{\beta} = \ensuremath{-}\ensuremath{\alpha}。本文記錄物點所在的水平距離 x\textsubscript{s}、射線最低點的水平位置 x\textsubscript{t}，以及眼睛沿初始視線延長至路面的表觀距離 D。球面情境則用地表弧長。}\par
+{ 透明空氣的彎光可把低仰角天空或遠方景物投到路面方向。本文計算射線位置與成像方向，並以公開文獻校準參數量級。}\par
+\clearpage
+{\LARGE\bfseries\color{navy} 空氣溫度和折射率剖面}\par\medskip
+{ van der Werf 的熱路面研究以指數溫度剖面重現公路蜃景，並報告基準剖面設定符合其現場量級。本文把道路設為平坦，並選 30 \ensuremath{{}^{\circ}}C 與標準氣壓作比較基準。風、濕度與路面起伏會改變實際成像。[1,2,5]}\par
+{\color{navy} T(z) = T\ensuremath{\infty} + \ensuremath{\Delta}T exp(\ensuremath{-}z/H)}\par
+{\color{navy} n(z) = 1 + AP/T(z)，dn/dz = AP\ensuremath{\Delta}T exp(\ensuremath{-}z/H) / (HT\textsuperscript{2})}\par
+{\small\begin{tabularx}{\linewidth}{lXX}\toprule
+量 & 數值／模型 & 依據及適用條件 \\ \midrule
+A & 7.872 \ensuremath{\times} 10\textsuperscript{−}\textsuperscript{7} K/Pa & [1] 式 1，乾空氣可見光近似 \\
+P\textsubscript{0}、T\ensuremath{\infty} & 101 325 Pa、303.15 K & 標準氣壓與選定的背景 30 \ensuremath{{}^{\circ}}C \\
+\ensuremath{\Delta}T、H、h\textsubscript{e} & 20 K、0.02 m、0.50 m & [1] 式 5 和圖 3 的模擬設定 \\
+R、g、R\textsubscript{a} & 6371 km、9.80665 m/s\textsuperscript{2}、287.05 J/(kg K) & [3,4] 地球平均半徑、標準重力與乾空氣理想氣體常數 \\
+\bottomrule\end{tabularx}}\par
+\centerline{\includegraphics[width=.93\linewidth]{figures/fig1_profile.png}}
+{\small 圖 1　模型中近地熱空氣的折射率比上層低。橫軸為幾何高度，圖表由上式生成。}\par
+{ 基準剖面 z = 0、2、10 cm 的 n 值分別為 1.000246830、1.000256880、1.000262997。對應氣溫為 50.00、37.36、30.13 \ensuremath{{}^{\circ}}C。壓力近地一公尺的靜力影響約為每公尺 3 \ensuremath{\times} 10\textsuperscript{−}\textsuperscript{8} 的折射率變化，遠小於本基準熱層內的總折射率差。}\par
+{ 文獻資料流程保留照片估計與模擬設定各 1 筆。照片中的近緣約 160 m，眼高約 1 m，且路面有起伏。[1] 同樣眼高、本文平路基準給出約 175.2 m，只作量級對照。}\par
+\clearpage
+{\LARGE\bfseries\color{navy} 俯角、梯度與倒像}\par\medskip
+{ 折射率只依 z 變化時，斯涅耳定律給出水平不變量 q = n(z) cos \ensuremath{\alpha}。反向追跡的方程式為 dz/dx = tan \ensuremath{\alpha} 與 d\ensuremath{\alpha}/dx = (dn/dz)/n。轉向處 \ensuremath{\alpha} = 0，因此 q = n(z\textsubscript{t})。}\par
+{\color{navy} \ensuremath{\beta}crit = arccos[n(0)/n(h\textsubscript{e})]，Dmin = h\textsubscript{e} / tan \ensuremath{\beta}crit}\par
+{ 對單調增加的折射率，0 < \ensuremath{\beta} < \ensuremath{\beta}crit 時在地面以上轉向。\ensuremath{\beta} 等於臨界角時擦地，較陡時觸地。提高 \ensuremath{\Delta}T 會增大此剖面的臨界角。增高眼睛會把近緣推遠，基準下 0.3、0.5、1.5 m 眼高分別約為 52.6、87.6、262.9 m。}\par
+\centerline{\includegraphics[width=.93\linewidth]{figures/fig2_rays.png}}
+{\small 圖 2　固定眼高 0.5 m 與熱層尺度 2 cm。左圖固定 \ensuremath{\Delta}T = 20 K，右圖固定俯角 0.28\ensuremath{{}^{\circ}}。線在路面結束代表觸地。}\par
+\centerline{\includegraphics[width=.93\linewidth]{figures/fig3_images.png}}
+{\small 圖 3　左圖示同一物點的兩條光路及表觀視線延長。右圖固定物距 280 m，讀取局部物高和觀測仰角關係。}\par
+{ 物點高 0.65 m 時，正像仰角 0.03069\ensuremath{{}^{\circ}}，倒像仰角 -0.24177\ensuremath{{}^{\circ}}。物高對仰角的局部斜率分別為 4.89、-4.53 m/\ensuremath{{}^{\circ}}，後者對應垂直倒像。其轉向高度 12.66 mm，表觀路面距離 118.5 m。}\par
+\clearpage
+{\LARGE\bfseries\color{navy} 100 公尺、1 公里、10 公里的條件}\par\medskip
+{ 固定背景 30 \ensuremath{{}^{\circ}}C、P\textsubscript{0} = 101 325 Pa、H = 0.02 m。平面用 \ensuremath{\beta} = arctan(h\textsubscript{e}/D) 指定視線，並解 n(z\textsubscript{t}) = n(h\textsubscript{e})cos \ensuremath{\beta} 求 \ensuremath{\Delta}T。擦地條件 z\textsubscript{t} = 0 給出近緣下限，另以 z\textsubscript{t} = 5 mm 示範地面上方轉向，避免把臨界條件解讀為穩定成像。}\par
+{ 球面中設 \ensuremath{\phi} = D/R 且 r = R + z，由弦方向計算 tan \ensuremath{\beta} = [h\textsubscript{e} + R(1 \ensuremath{-} cos \ensuremath{\phi})]/(R sin \ensuremath{\phi})。地面第一交點要求 D \ensuremath{\leq} R arccos[R/(R+h\textsubscript{e})]。角向對稱給出 q = n(r)r cos \ensuremath{\alpha}；使用 q/R 解轉向，再積分 d\ensuremath{\phi}/dz 求最低點的弧長位置。}\par
+{\color{navy} P(z) = P\textsubscript{0} exp[\ensuremath{-}(g/R\textsubscript{a}) \ensuremath{\int}\textsubscript{0}\textsuperscript{z} dz\ensuremath{\prime}/T(z\ensuremath{\prime})]}\par
+{\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrl}\toprule
+路面 & 表觀距離 & 眼高 & 俯角 & 擦地 \ensuremath{\Delta}T & 5 mm \ensuremath{\Delta}T & 5 mm 轉向距離 \\ \midrule
+平面 & 100 m & 0.5 m & 0.28648\ensuremath{{}^{\circ}} & 15.124 K & 19.42 K & 104.7 m \\
+球面 & 100 m & 0.5 m & 0.28693\ensuremath{{}^{\circ}} & 15.093 K & 19.381 K & 104.7 m \\
+平面 & 1,000 m & 0.5 m & 0.02865\ensuremath{{}^{\circ}} & 0.14413 K & 0.18506 K & 1,045.5 m \\
+球面 & 1,000 m & 0.5 m & 0.03314\ensuremath{{}^{\circ}} & 0.11951 K & 0.1544 K & 1,015.3 m \\
+平面 & 10,000 m & 0.5 m & 0.00286\ensuremath{{}^{\circ}} & 0.0014406 K & 0.0018498 K & 10,454.5 m \\
+球面 & 10,000 m & 0.5 m & — & — & — & 超過地平線 \\
+球面 & 10,000 m & 20 m & 0.15956\ensuremath{{}^{\circ}} & 1.5412 K & 1.9799 K & 9,071.9 m \\
+\bottomrule\end{tabular*}}\par
+{\small 表 1　\ensuremath{\Delta}T 是模型的地面空氣與背景溫差。擦地欄為極限值。最右欄為光路實際轉向位置，左側距離為視線延長的表觀位置。}\par
+{ 當熱層遠薄於眼高且俯角、相對溫差都很小時，平面表觀近緣約與 \ensuremath{\Delta}T 的平方根成反比。將近緣從 100 m 推遠到 10 km，固定眼高時需要非常小的溫差，這時曲率與靜力壓差不可忽略。}\par
+{ 在曲率半徑 6371 km 的球面，0.5 m 眼高的幾何地平線為 2.524 km，10 km 地表點無法成為直線視線的第一交點。10 km 目標至少需要約 7.85 m 眼高才達幾何切線。示例取眼高 20 m，地平線約 15.96 km，5 mm 轉向案例需要約 1.98 K。}\par
+{ 此反推給定一條可轉向的視線，預測亮度與可辨識的景物仍須指定背景、物高、氣象及曝光。路面有起伏時，曲率半徑和第一交點會改變。}\par
+\clearpage
+{\LARGE\bfseries\color{navy} 分層誤差與改善}\par\medskip
+{ 同一眼高 0.50 m、俯角 0.28\ensuremath{{}^{\circ}}、溫差 20 K 掃描 10–1280 層。連續解從 q = n(z\textsubscript{t}) 直接反求 z\textsubscript{t}，再積分 dx/dz = q/\ensuremath{\surd}(n\textsuperscript{2} \ensuremath{-} q\textsuperscript{2})。代換 z = z\textsubscript{t} + u\textsuperscript{2} 將轉向端的根號奇異性移除，用 8192 格 Simpson 積分；對半改用 4096 格確認距離差小於 10\textsuperscript{−}\textsuperscript{8} m。}\par
+{ 參考最低點為 z\textsubscript{t} = 6.547906 mm、x\textsubscript{t} = 106.839773 m。中點常值法逐層使用固定 n，以該起始層 n 確定 q，到達折射率門檻的界面時轉向。層內線性法對 n\textsuperscript{2} 插值，以端點 n 設定初值並在該層內解 n\textsuperscript{2} = q\textsuperscript{2}。}\par
+{\color{navy} \ensuremath{\Delta}x = 2q\ensuremath{\Delta}z / [\ensuremath{\surd}(n上\textsuperscript{2} \ensuremath{-} q\textsuperscript{2}) + \ensuremath{\surd}(n下\textsuperscript{2} \ensuremath{-} q\textsuperscript{2})]}\par
+\centerline{\includegraphics[width=.93\linewidth]{figures/fig4_error.png}}
+{\small 圖 4　以連續參考解計算絕對誤差。常值法在 10、20 層漏掉轉向，因此圖中沒有這兩個誤差點。完整結果及失敗案例都保留在 CSV。}\par
+{\small\begin{tabularx}{\linewidth}{lXX}\toprule
+1280 層，層厚 0.391 mm & 轉向高度誤差 & 轉向距離誤差 \\ \midrule
+中點常值 n & 0.09272 mm & 0.62907 m \\
+層內線性 n\textsuperscript{2} & 0.00063 mm & 0.00194 m \\
+\bottomrule\end{tabularx}}\par
+{ 中點法的轉向被量化到界面，誤差會隨轉向點相對網格的位置波動，且近轉向處的小分母會放大水平方向誤差。線性法允許層內轉向且解析積分。若 n\textsuperscript{2} 在一層內恰為直線，上式即為該層的精確積分。}\par
+\clearpage
+{\LARGE\bfseries\color{navy} 驗證、限制與重現}\par\medskip
+{\large\bfseries 數值方法驗證}\par
+{ 均勻 n 時射線為直線，RK4 和解析終點的高度差為 1.39e-16 m。取 n\textsuperscript{2} = n\textsubscript{0}\textsuperscript{2} + k(z \ensuremath{-} h\textsubscript{e}) 時，由 q 守恆得 z\ensuremath{\prime\prime} = k/(2q\textsuperscript{2})，故解析軌跡是拋物線。用此例檢查積分步長。}\par
+{\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr}\toprule
+RK4 步數 & 步長（m） & 終點高度絕對誤差（m） & 觀察階數 \\ \midrule
+8 & 4.375 & 7.352e-11 & — \\
+16 & 2.1875 & 4.317e-12 & 4.090 \\
+32 & 1.09375 & 2.611e-13 & 4.047 \\
+64 & 0.546875 & 1.565e-14 & 4.060 \\
+\bottomrule\end{tabular*}}\par
+{ 球面與平面距離反推逐案檢查不變量殘差，最大低於 5 \ensuremath{\times} 10\textsuperscript{−}\textsuperscript{1}\textsuperscript{4}。模型的數值誤差與外場資料的不確定度屬不同量。NIST 指出環境輸入溫度及壓力的量測精度直接影響折射率計算。[2]}\par
+{\large\bfseries 結論與限制}\par
+{ 在本文的水平熱層模型，較熱的近地空氣使光向上偏折，足夠小的俯角能在觸地前轉向。同一物點在測試情境中有兩種觀測角，局部角放大率符號一正一負。公里尺度需檢查曲率與環境均勻性。粗分層可漏判轉向，層內線性法在本試驗大幅降低誤差。}\par
+{ 文獻案例提供量級核對。研究未擬合完整外場溫度剖面，未量測濕度、風、湍流或路面粗糙度。天空亮度、波長色散和路面反射均會影響實際觀感。[1,2,5]}\par
+{\large\bfseries 資料與重現}\par
+{ 公開案例擷取於 2026-12-24，來源為 [1] 圖 1、3 與圖 6 討論。兩筆資料皆保留。程式掃描 36 組觀測條件、14 組距離反推與 16 組分層；曲率無解、粗層漏判均保存在輸出。執行 python main.py 可重建 CSV、圖表與交付檔，詳見 README。}\par
+{\large\bfseries 參考文獻}\par
+{\small\href{https://siebrenvanderwerf.nl/docs/2011_AsphaltMirage_AO.pdf}{[1] van der Werf, S. Y. (2011). Noninverted images in inferior mirages. Applied Optics 50, F12–F15.}}\par
+{\small\href{https://emtoolbox.nist.gov/wavelength/documentation.asp}{[2] NIST. Index of Refraction of Air. Engineering Metrology Toolbox.}}\par
+{\small\href{https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html}{[3] NASA NSSDC. Sun Fact Sheet, Earth comparison column.}}\par
+{\small\href{https://www.grc.nasa.gov/www/k-12/airplane/atmosmet.html}{[4] NASA Glenn Research Center. Earth Atmosphere Model, Metric Units.}}\par
+{\small\href{https://doi.org/10.1007/s11434-011-4347-9}{[5] Zhou, H. et al. (2011). Road surface mirage: A bunch of hot air? Chin. Sci. Bull. 56, 962–968.}}\par
+\end{document}
