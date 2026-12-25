@@ -113,6 +113,8 @@ def continuous_leg(profile, low, high, q, *, turning=True, panels=512):
 
 def layered_turn(profile, eye, angle, layers, *, linear):
     """Return (turn height, distance) using midpoint n or linear n² layers."""
+    if angle <= 0:
+        raise ValueError("depression angle must be positive")
     thickness = eye / layers
     launch_index = profile.index(eye if linear else eye - thickness / 2)
     critical_loss = 2 * launch_index * sin(angle / 2) ** 2
@@ -144,7 +146,8 @@ def layered_turn(profile, eye, angle, layers, *, linear):
 def trace(index_and_gradient, eye, angle, distance, step):
     """Reverse-trace (x,z) with RK4, stopping at the first ground crossing."""
     def slope(z, alpha):
-        n, gradient = index_and_gradient(z)
+        # Values below the absorbing boundary z = 0 are only provisional RK stages.
+        n, gradient = index_and_gradient(max(z, 0.0))
         return tan(alpha), gradient / n
 
     x, z, alpha = 0.0, eye, -angle

@@ -18,7 +18,7 @@ def write_slides(output, charts):
         shape = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
         shape.name = name
         tf = shape.text_frame
-        tf.word_wrap = False
+        tf.word_wrap = True
         tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
         for i, line in enumerate(text.splitlines()):
             p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()

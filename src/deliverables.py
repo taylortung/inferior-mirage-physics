@@ -228,7 +228,7 @@ def tex_report(report_dir, figures, pages):
     def tex(value):
         swaps = {
             "\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "#": r"\#", "_": r"\_",
-            "²": r"\textsuperscript{2}", "⁻": r"\textsuperscript{−}", "⁷": r"\textsuperscript{7}",
+            "²": r"\textsuperscript{2}", "⁻": r"\textsuperscript{\ensuremath{-}}", "⁷": r"\textsuperscript{7}",
             "⁸": r"\textsuperscript{8}", "¹": r"\textsuperscript{1}", "⁴": r"\textsuperscript{4}",
             "₀": r"\textsubscript{0}", "ₑ": r"\textsubscript{e}", "ₜ": r"\textsubscript{t}",
             "ₛ": r"\textsubscript{s}", "ₐ": r"\textsubscript{a}", "ᶻ": r"\textsuperscript{z}",

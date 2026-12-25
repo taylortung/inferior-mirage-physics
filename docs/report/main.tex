@@ -29,14 +29,14 @@
 {\color{navy} n(z) = 1 + AP/T(z)，dn/dz = AP\ensuremath{\Delta}T exp(\ensuremath{-}z/H) / (HT\textsuperscript{2})}\par
 {\small\begin{tabularx}{\linewidth}{lXX}\toprule
 量 & 數值／模型 & 依據及適用條件 \\ \midrule
-A & 7.872 \ensuremath{\times} 10\textsuperscript{−}\textsuperscript{7} K/Pa & [1] 式 1，乾空氣可見光近似 \\
+A & 7.872 \ensuremath{\times} 10\textsuperscript{\ensuremath{-}}\textsuperscript{7} K/Pa & [1] 式 1，乾空氣可見光近似 \\
 P\textsubscript{0}、T\ensuremath{\infty} & 101 325 Pa、303.15 K & 標準氣壓與選定的背景 30 \ensuremath{{}^{\circ}}C \\
 \ensuremath{\Delta}T、H、h\textsubscript{e} & 20 K、0.02 m、0.50 m & [1] 式 5 和圖 3 的模擬設定 \\
 R、g、R\textsubscript{a} & 6371 km、9.80665 m/s\textsuperscript{2}、287.05 J/(kg K) & [3,4] 地球平均半徑、標準重力與乾空氣理想氣體常數 \\
 \bottomrule\end{tabularx}}\par
 \centerline{\includegraphics[width=.93\linewidth]{figures/fig1_profile.png}}
 {\small 圖 1　模型中近地熱空氣的折射率比上層低。橫軸為幾何高度，圖表由上式生成。}\par
-{ 基準剖面 z = 0、2、10 cm 的 n 值分別為 1.000246830、1.000256880、1.000262997。對應氣溫為 50.00、37.36、30.13 \ensuremath{{}^{\circ}}C。壓力近地一公尺的靜力影響約為每公尺 3 \ensuremath{\times} 10\textsuperscript{−}\textsuperscript{8} 的折射率變化，遠小於本基準熱層內的總折射率差。}\par
+{ 基準剖面 z = 0、2、10 cm 的 n 值分別為 1.000246830、1.000256880、1.000262997。對應氣溫為 50.00、37.36、30.13 \ensuremath{{}^{\circ}}C。壓力近地一公尺的靜力影響約為每公尺 3 \ensuremath{\times} 10\textsuperscript{\ensuremath{-}}\textsuperscript{8} 的折射率變化，遠小於本基準熱層內的總折射率差。}\par
 { 文獻資料流程保留照片估計與模擬設定各 1 筆。照片中的近緣約 160 m，眼高約 1 m，且路面有起伏。[1] 同樣眼高、本文平路基準給出約 175.2 m，只作量級對照。}\par
 \clearpage
 {\LARGE\bfseries\color{navy} 俯角、梯度與倒像}\par\medskip
@@ -69,7 +69,7 @@ R、g、R\textsubscript{a} & 6371 km、9.80665 m/s\textsuperscript{2}、287.05 J
 { 此反推給定一條可轉向的視線，預測亮度與可辨識的景物仍須指定背景、物高、氣象及曝光。路面有起伏時，曲率半徑和第一交點會改變。}\par
 \clearpage
 {\LARGE\bfseries\color{navy} 分層誤差與改善}\par\medskip
-{ 同一眼高 0.50 m、俯角 0.28\ensuremath{{}^{\circ}}、溫差 20 K 掃描 10–1280 層。連續解從 q = n(z\textsubscript{t}) 直接反求 z\textsubscript{t}，再積分 dx/dz = q/\ensuremath{\surd}(n\textsuperscript{2} \ensuremath{-} q\textsuperscript{2})。代換 z = z\textsubscript{t} + u\textsuperscript{2} 將轉向端的根號奇異性移除，用 8192 格 Simpson 積分；對半改用 4096 格確認距離差小於 10\textsuperscript{−}\textsuperscript{8} m。}\par
+{ 同一眼高 0.50 m、俯角 0.28\ensuremath{{}^{\circ}}、溫差 20 K 掃描 10–1280 層。連續解從 q = n(z\textsubscript{t}) 直接反求 z\textsubscript{t}，再積分 dx/dz = q/\ensuremath{\surd}(n\textsuperscript{2} \ensuremath{-} q\textsuperscript{2})。代換 z = z\textsubscript{t} + u\textsuperscript{2} 將轉向端的根號奇異性移除，用 8192 格 Simpson 積分；對半改用 4096 格確認距離差小於 10\textsuperscript{\ensuremath{-}}\textsuperscript{8} m。}\par
 { 參考最低點為 z\textsubscript{t} = 6.547906 mm、x\textsubscript{t} = 106.839773 m。中點常值法逐層使用固定 n，以該起始層 n 確定 q，到達折射率門檻的界面時轉向。層內線性法對 n\textsuperscript{2} 插值，以端點 n 設定初值並在該層內解 n\textsuperscript{2} = q\textsuperscript{2}。}\par
 {\color{navy} \ensuremath{\Delta}x = 2q\ensuremath{\Delta}z / [\ensuremath{\surd}(n上\textsuperscript{2} \ensuremath{-} q\textsuperscript{2}) + \ensuremath{\surd}(n下\textsuperscript{2} \ensuremath{-} q\textsuperscript{2})]}\par
 \centerline{\includegraphics[width=.93\linewidth]{figures/fig4_error.png}}
@@ -91,7 +91,7 @@ RK4 步數 & 步長（m） & 終點高度絕對誤差（m） & 觀察階數 \\ \
 32 & 1.09375 & 2.611e-13 & 4.047 \\
 64 & 0.546875 & 1.565e-14 & 4.060 \\
 \bottomrule\end{tabular*}}\par
-{ 球面與平面距離反推逐案檢查不變量殘差，最大低於 5 \ensuremath{\times} 10\textsuperscript{−}\textsuperscript{1}\textsuperscript{4}。模型的數值誤差與外場資料的不確定度屬不同量。NIST 指出環境輸入溫度及壓力的量測精度直接影響折射率計算。[2]}\par
+{ 球面與平面距離反推逐案檢查不變量殘差，最大低於 5 \ensuremath{\times} 10\textsuperscript{\ensuremath{-}}\textsuperscript{1}\textsuperscript{4}。模型的數值誤差與外場資料的不確定度屬不同量。NIST 指出環境輸入溫度及壓力的量測精度直接影響折射率計算。[2]}\par
 {\large\bfseries 結論與限制}\par
 { 在本文的水平熱層模型，較熱的近地空氣使光向上偏折，足夠小的俯角能在觸地前轉向。同一物點在測試情境中有兩種觀測角，局部角放大率符號一正一負。公里尺度需檢查曲率與環境均勻性。粗分層可漏判轉向，層內線性法在本試驗大幅降低誤差。}\par
 { 文獻案例提供量級核對。研究未擬合完整外場溫度剖面，未量測濕度、風、湍流或路面粗糙度。天空亮度、波長色散和路面反射均會影響實際觀感。[1,2,5]}\par

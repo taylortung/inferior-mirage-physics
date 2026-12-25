@@ -47,7 +47,7 @@ def distance_rows():
                 x_turn = None
                 residual = None
                 if delta is not None:
-                    profile = Profile(delta)
+                    profile = Profile(delta, BASE.scale)
                     if geometry == "flat":
                         q = profile.index(turn)
                         x_turn = continuous_leg(profile, turn, eye, q, panels=4096)

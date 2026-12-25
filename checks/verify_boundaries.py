@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
-from src.physics_core import Profile, continuous_leg, trace
+from src.physics_core import Profile, continuous_leg, layered_turn, trace
 from src.research import EYE_HEIGHTS, SOURCE_DISTANCES, SOURCE_HEIGHTS, ThermalLayer, bundle, crossings
 
 root = Path(__file__).resolve().parents[1]
@@ -62,3 +62,75 @@ for eye in EYE_HEIGHTS:
                 raise AssertionError(("scalar_ground", eye, ratio, ground, path[-1]))
         cases += 1
 print("near_critical_cases", cases, "passed")
+
+# Verify steep-ray ground clamping in trace() avoids negative-z blowup.
+for steep_profile, steep_angle, steep_step in (
+    (Profile(), 5.0, 1.0),
+    (Profile(), 15.0, 1.0),
+    (Profile(), 45.0, 1.0),
+    (Profile(scale=0.006), 45.0, 2.0),
+):
+    path = trace(lambda z, pr=steep_profile: (pr.index(z), pr.index_gradient(z)),
+                 0.5, np.radians(steep_angle), 50.0, steep_step)
+    assert abs(path[-1][1]) < 1e-10, ("steep_ground", steep_angle, steep_step, path[-1])
+print("steep_ground_cases 4 passed")
+
+# Verify layered_turn rejects non-positive depression angles.
+for bad_angle in (0.0, -0.001):
+    for use_linear in (False, True):
+        try:
+            layered_turn(Profile(), 0.5, bad_angle, 10, linear=use_linear)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(("layered_turn_guard", bad_angle, use_linear))
+print("layered_turn_guard 4 passed")
+
+# Independently verify the 10 km, eye = 20 m, 5 mm turn spherical case via RK4.
+from math import atan2, exp, log1p, sin, tan
+from src.physics_core import A, EARTH_RADIUS, G, P0, R_AIR, T_INF
+
+with (root / "data/processed/distance.csv").open(encoding="utf-8-sig", newline="") as file:
+    sph_row = next(
+        r for r in csv.DictReader(file)
+        if r["geometry"] == "sphere" and float(r["apparent_m"]) == 10000.0
+        and float(r["eye_m"]) == 20.0 and float(r["turn_height_m"]) == 0.005
+    )
+dt_sph = float(sph_row["delta_t_k"])
+expected_x_turn = float(sph_row["turn_distance_m"])
+phi_sph = 10000.0 / EARTH_RADIUS
+beta_sph = atan2(20.0 + 2 * EARTH_RADIUS * sin(phi_sph / 2) ** 2, EARTH_RADIUS * sin(phi_sph))
+
+
+def sph_rhs(zv, av):
+    zc = max(zv, 0.0)
+    temp = T_INF + dt_sph * exp(-zc / 0.02)
+    dtemp = -(dt_sph / 0.02) * exp(-zc / 0.02)
+    exc = dt_sph / T_INF
+    integ = (zc + 0.02 * (log1p(exc * exp(-zc / 0.02)) - log1p(exc))) / T_INF
+    press = P0 * exp(-G * integ / R_AIR)
+    dpress = -press * G / (R_AIR * temp)
+    idx = 1.0 + A * press / temp
+    didx = A * (dpress * temp - press * dtemp) / (temp * temp)
+    radius = EARTH_RADIUS + zv
+    return (radius / EARTH_RADIUS) * tan(av), (radius / EARTH_RADIUS) * (didx / idx) + 1.0 / EARTH_RADIUS
+
+
+sx, sz, sa, sh = 0.0, 20.0, -beta_sph, 1.0
+found_turn = None
+while sx < 9200.0:
+    k1z, k1a = sph_rhs(sz, sa)
+    k2z, k2a = sph_rhs(sz + sh * k1z / 2, sa + sh * k1a / 2)
+    k3z, k3a = sph_rhs(sz + sh * k2z / 2, sa + sh * k2a / 2)
+    k4z, k4a = sph_rhs(sz + sh * k3z, sa + sh * k3a)
+    sz_new = sz + sh * (k1z + 2 * k2z + 2 * k3z + k4z) / 6
+    sa_new = sa + sh * (k1a + 2 * k2a + 2 * k3a + k4a) / 6
+    if sa < 0.0 <= sa_new:
+        frac = -sa / (sa_new - sa)
+        found_turn = (sx + sh * frac, sz + frac * (sz_new - sz))
+        break
+    sx, sz, sa = sx + sh, sz_new, sa_new
+assert found_turn is not None
+assert abs(found_turn[0] - expected_x_turn) < 0.05, ("sph_x_turn", found_turn, expected_x_turn)
+assert abs(found_turn[1] - 0.005) < 1e-4, ("sph_z_turn", found_turn)
+print("spherical_10km_rk4 passed", round(found_turn[0], 3), round(found_turn[1], 6))

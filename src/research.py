@@ -86,7 +86,8 @@ def bundle(layer, eye, distances, *, resolution=1, step=0.5, angles=None):
                 t = np.where(np.abs(c3) > 1e-20,
                              (-c2 + np.sqrt(np.maximum(disc, 0))) / (3 * c3),
                              -c1 / (2 * c2))
-            candidate = (disc >= 0) & np.isfinite(t) & (t > 0) & (t < 1)
+            is_min = (np.abs(c3) > 1e-20) | (c2 > 0)
+            candidate = (disc >= 0) & is_min & np.isfinite(t) & (t > 0) & (t < 1)
             safe_t = np.where(candidate, t, 0.0)
             minimum = ((c3 * safe_t + c2) * safe_t + c1) * safe_t + previous_z
             interior_ground = candidate & (minimum <= 0)
