@@ -157,15 +157,25 @@ def trace(index_and_gradient, eye, angle, distance, step):
         g, j = slope(z + h * e, alpha + h * f)
         z_new = z + h * (a + 2 * c + 2 * e + g) / 6
         alpha_new = alpha + h * (b + 2 * d + 2 * f + j) / 6
-        if z_new <= 0:
-            # Locate the crossing inside the step with its cubic Hermite height.
-            endpoint_slope = tan(alpha_new)
-            def height_at(t):
-                return (
-                    (2 * t**3 - 3 * t**2 + 1) * z + (t**3 - 2 * t**2 + t) * h * a
-                    + (-2 * t**3 + 3 * t**2) * z_new + (t**3 - t**2) * h * endpoint_slope
-                )
-            fraction = bisect(height_at, 0, 1)
+        endpoint_slope = tan(alpha_new)
+        c3 = 2 * z - 2 * z_new + h * (a + endpoint_slope)
+        c2 = -3 * z + 3 * z_new - h * (2 * a + endpoint_slope)
+        c1 = h * a
+        def height_at(t):
+            return ((c3 * t + c2) * t + c1) * t + z
+
+        discriminant = c2 * c2 - 3 * c3 * c1
+        minimum_t = None
+        if discriminant >= 0:
+            if abs(c3) > 1e-20:
+                minimum_t = (-c2 + sqrt(discriminant)) / (3 * c3)
+            elif c2 > 0:
+                minimum_t = -c1 / (2 * c2)
+        interior_hit = (minimum_t is not None and 0 < minimum_t < 1
+                        and height_at(minimum_t) <= 0)
+        if z_new <= 0 or interior_hit:
+            end = minimum_t if interior_hit else 1.0
+            fraction = bisect(height_at, 0, end)
             points.append((x + h * fraction, height_at(fraction), alpha + fraction * (alpha_new - alpha)))
             break
         x, z, alpha = x + h, z_new, alpha_new

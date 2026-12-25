@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
-from src.physics_core import Profile, continuous_leg
+from src.physics_core import Profile, continuous_leg, trace
 from src.research import EYE_HEIGHTS, SOURCE_DISTANCES, SOURCE_HEIGHTS, ThermalLayer, bundle, crossings
 
 root = Path(__file__).resolve().parents[1]
@@ -55,5 +55,10 @@ for eye in EYE_HEIGHTS:
                    bundle(ThermalLayer(), eye, targets, step=0.25, angles=[angle])]
         if tuple(results) != expected:
             raise AssertionError((eye, ratio, targets, expected, results))
+        if ratio > 1:
+            path = trace(lambda z: (p.index(z), p.index_gradient(z)),
+                         eye, -angle, ground + 1, 0.25)
+            if abs(path[-1][0] - ground) > 0.01:
+                raise AssertionError(("scalar_ground", eye, ratio, ground, path[-1]))
         cases += 1
 print("near_critical_cases", cases, "passed")
