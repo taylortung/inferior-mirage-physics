@@ -47,14 +47,14 @@ class ThermalLayer:
         return eye / np.tan(2 * np.arcsin(np.sqrt(contrast / (2 * eye_index))))
 
 
-def bundle(layer, eye, distances, *, resolution=1, step=0.5):
+def bundle(layer, eye, distances, *, resolution=1, step=0.5, angles=None):
     """RK4 ray fan at fixed output planes; mask after contact with z=0."""
     critical = np.arctan2(eye, layer.edge(eye))
     angle = np.unique(np.concatenate((
         np.linspace(-np.arctan2(eye, 50), -1.01 * critical, 401 * resolution),
         np.linspace(-1.01 * critical, critical, 801 * resolution),
         np.linspace(critical, 0.049, 241 * resolution),
-    )))
+    ))) if angles is None else np.asarray(angles, dtype=float)
     z = np.full_like(angle, eye)
     alpha = angle.copy()
     active = np.ones_like(angle, dtype=bool)
@@ -73,9 +73,24 @@ def bundle(layer, eye, distances, *, resolution=1, step=0.5):
             v2, a2 = field(z + h * v1 / 2, alpha + h * a1 / 2)
             v3, a3 = field(z + h * v2 / 2, alpha + h * a2 / 2)
             v4, a4 = field(z + h * v3, alpha + h * a3)
+            previous_z = z.copy()
+            previous_slope = v1
             z += h * (v1 + 2 * v2 + 2 * v3 + v4) / 6
             alpha += h * (a1 + 2 * a2 + 2 * a3 + a4) / 6
-            active &= z > 0
+            end_slope = np.tan(alpha)
+            c3 = 2 * previous_z - 2 * z + h * (previous_slope + end_slope)
+            c2 = -3 * previous_z + 3 * z - h * (2 * previous_slope + end_slope)
+            c1 = h * previous_slope
+            disc = c2 * c2 - 3 * c3 * c1
+            with np.errstate(divide="ignore", invalid="ignore"):
+                t = np.where(np.abs(c3) > 1e-20,
+                             (-c2 + np.sqrt(np.maximum(disc, 0))) / (3 * c3),
+                             -c1 / (2 * c2))
+            candidate = (disc >= 0) & np.isfinite(t) & (t > 0) & (t < 1)
+            safe_t = np.where(candidate, t, 0.0)
+            minimum = ((c3 * safe_t + c2) * safe_t + c1) * safe_t + previous_z
+            interior_ground = candidate & (minimum <= 0)
+            active &= (z > 0) & ~interior_ground
             z[~active] = 0
             alpha[~active] = 0
         yield target, angle, np.where(active, z, np.nan)
