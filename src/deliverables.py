@@ -31,7 +31,7 @@ NIST_URL = "https://emtoolbox.nist.gov/wavelength/documentation.asp"
 EARTH_URL = "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html"
 AIR_URL = "https://www.grc.nasa.gov/www/k-12/airplane/atmosmet.html"
 ALT_URL = "https://doi.org/10.1007/s11434-011-4347-9"
-DATE = "20261224"
+DATE = "20261226"
 
 
 def table_distance(distances):
@@ -57,7 +57,7 @@ def report_pages(profiles, distances, images, layers, rk, flat_error):
     return [
         ("熱路面上的下現海市蜃樓", [
             ("subtitle", "梯度折射率光線追跡、成像條件與分層誤差"),
-            ("p", "大學物理期末專題　｜　2026 年 12 月 24 日"),
+            ("p", "大學物理期末專題　｜　2026 年 12 月 26 日"),
             ("h", "摘要"),
             ("p", f"本文以公開熱路面研究的參數建立乾空氣折射率剖面，由觀測者反向追跡光線。背景 30 °C、地面空氣高 20 K、熱層尺度 2 cm、眼高 0.5 m 時，基準臨界俯角為 {degrees(beta):.3f}°，表觀近緣為 {edge:.1f} m。距離 280 m、高度 0.65 m 的物點同時形成正像與下方倒像。球面模型中，0.5 m 眼高的幾何地平線約為 2.52 km，10 km 的路面表觀位置需改變觀測條件。最細網格的層內線性法將轉向距離誤差從 {midpoint[6]:.3f} m 降到 {linear[6]*1000:.2f} mm。"),
             ("h", "研究問題"),
@@ -325,7 +325,7 @@ def slide_deck(path, figures, distances, images, layers):
         current.notes_slide.notes_text_frame.text = notes
         return current
 
-    def chart(current, page, y=1.82, width=11.65):
+    def chart(current, page, y=1.72, width=11.35):
         current.shapes.add_picture(str(figures / "slides" / f"chart_p{page:02}.png"),
                                    Inches((13.333333 - width) / 2), Inches(y), width=Inches(width))
 
@@ -354,7 +354,7 @@ def slide_deck(path, figures, distances, images, layers):
     textbox(cover, "大學物理期末專題", 0.75, 1.0, 10, 0.43, 19, color=TEAL)
     textbox(cover, "熱路面上的\n下現海市蜃樓", 0.71, 1.75, 12, 2.45, 58, bold=True, name="Title")
     textbox(cover, "以折射率剖面重建光路與倒像", 0.77, 4.6, 11, 0.63, 27, name="Subtitle")
-    textbox(cover, "2026 年 12 月 24 日", 0.78, 6.18, 5, 0.36, 16, color=MUTED)
+    textbox(cover, "2026 年 12 月 26 日", 0.78, 6.18, 5, 0.36, 16, color=MUTED)
 
     current = slide("先定義眼睛看見的距離", "反向追跡從觀測者出發，向右是遠景，向上是離地高度",
                     "說明物點、轉向點與視線向後延伸至路面的交點。距離題沿用 van der Werf 的表觀路面距離。\n" + PAPER_URL)
@@ -419,9 +419,9 @@ def render_deliverables(root, profiles, distances, images, layers, rk, flat_erro
     slides_dir.mkdir(parents=True, exist_ok=True)
     figures = root / "figures"
     pages = report_pages(profiles, distances, images, layers, rk, flat_error)
-    pdf = report_dir / f"海市蜃樓_書面報告_v1.00_{DATE}_REVIEW.pdf"
+    pdf = report_dir / f"海市蜃樓_書面報告_v1.01_{DATE}_REVIEW.pdf"
     tex_report(report_dir, figures, pages)
-    slide_deck(slides_dir / f"海市蜃樓_課堂簡報_v1.00_{DATE}_REVIEW.pptx", figures, distances, images, layers)
+    slide_deck(slides_dir / f"海市蜃樓_課堂簡報_v1.01_{DATE}_REVIEW.pptx", figures, distances, images, layers)
     if not latex:
         report_pdf(pdf, pages, figures)
         return

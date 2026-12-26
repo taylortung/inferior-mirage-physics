@@ -33,14 +33,14 @@ def main():
                risk_summary(data))
     build_charts(charts, data, baseline)
     write_report(report, charts, data, baseline)
-    write_slides(slides / "海市蜃樓_研究簡報_v2.00_20261224_REVIEW.pptx", charts)
+    write_slides(slides / "海市蜃樓_研究簡報_v2.01_20261226_REVIEW.pptx", charts, data, baseline)
     if not args.sources_only:
         with TemporaryDirectory(prefix="mirage-research-", dir=build) as staging:
             with ZipFile(report / "overleaf_upload_v2.zip") as zip_file:
                 zip_file.extractall(staging)
             subprocess.run(["tectonic", "--untrusted", "--keep-logs", "main.tex"], check=True, cwd=staging)
             shutil.copyfile(Path(staging) / "main.log", build / "research-v2-tex.log")
-            shutil.copyfile(Path(staging) / "main.pdf", report / "海市蜃樓_研究報告_v2.00_20261224_REVIEW.pdf")
+            shutil.copyfile(Path(staging) / "main.pdf", report / "海市蜃樓_研究報告_v2.01_20261226_REVIEW.pdf")
     print("Research edition: 14,160 visibility cells, 68 inverse profiles, 256 layer cases, 90 distance cases.")
 
 

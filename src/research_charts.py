@@ -76,10 +76,10 @@ def fold_plot(slide, data, previous):
         for run in runs:
             figure.line(xy, run, color)
     figure.legend(0, tuple((f"{x} m", c) for x, c in zip((100, 160, 280, 450), COLORS)))
-    xy = figure.axes(1, "折疊位置隨物距改變", (55, 655), (0, 0.3), ticks(range(100, 651, 100)),
-                     ticks((0, 0.1, 0.2, 0.3)), "物距 (m)", "折疊物高 (m)")
+    xy = figure.axes(1, "折疊位置隨物距改變", (55, 655), (-0.004, 0.15), ticks(range(100, 651, 100)),
+                     ticks((0, 0.05, 0.1, 0.15)), "物距 (m)", "折疊物高 (m)")
     for eye, color in zip((0.25, 0.5, 1, 1.5), COLORS):
-        xy_rows = [(x, z) for h, x, _, z in data["fold"][1] if h == eye and z is not None and z <= 0.3]
+        xy_rows = [(x, z) for h, x, _, z in data["fold"][1] if h == eye and z is not None and z <= 0.15]
         figure.line(xy, xy_rows, color)
     figure.legend(1, tuple((f"{h:g} m", c) for h, c in zip((0.25, 0.5, 1, 1.5), COLORS)))
     return figure
@@ -90,8 +90,8 @@ def inverse_plot(slide, data, previous):
     x_range = log10(0.0055), log10(0.39)
     xlabels = logticks((0.006, 0.02, 0.06, 0.2))
     for panel, (column, label, ylim, yl, yt) in enumerate((
-        (2, "同近緣的溫差解族", (19, 35), "地面溫差 (K)", (20, 25, 30, 35)),
-        (5, "用雙像間隔分辨剖面", (0.25, 0.35), "雙像角距 (°)", (0.25, 0.275, 0.30, 0.325, 0.35)),
+        (2, "同近緣的溫差解族", (19.2, 35.5), "地面溫差 (K)", (20, 25, 30, 35)),
+        (5, "用雙像間隔分辨剖面", (0.245, 0.352), "雙像角距 (°)", (0.25, 0.275, 0.30, 0.325, 0.35)),
     )):
         xy = figure.axes(panel, label, x_range, ylim, xlabels, ticks(yt), "熱層尺度 H (m，對數軸)", yl)
         for shape, color in zip(("exponential", "rational"), COLORS):
@@ -105,17 +105,17 @@ def inverse_plot(slide, data, previous):
 
 def distances_plot(slide, data, previous):
     figure = Figure(slide)
-    xy = figure.axes(0, "球面可行距離的幾何上限", (log10(.19), log10(22)), (log10(.9), log10(19)),
+    xy = figure.axes(0, "球面可行距離的幾何上限", (log10(.19), log10(22)), (log10(.85), log10(19)),
                      logticks((.2, .5, 1, 2, 5, 10, 20)), logticks((1, 2, 5, 10, 15)), "眼高 (m，對數軸)", "地平線弧長 (km)")
     rows = [r for r in data["spherical_grid"][1] if r[0] == 100 and r[2] == 0.02]
     figure.line(xy, [(log10(r[1]), log10(r[3] / 1000)) for r in rows], NAVY, marks=True)
     figure.dashed(xy, (log10(.19), 1), (log10(22), 1), RED)
     figure.legend(0, (("幾何地平線", NAVY), ("10 km 目標", RED)))
-    xy = figure.axes(1, "有解時的 5 mm 轉向溫差", (log10(.19), log10(22)), (log10(.005), log10(75)),
+    xy = figure.axes(1, "有解時的 5 mm 轉向溫差", (log10(.19), log10(22)), (log10(.004), log10(75)),
                      logticks((.2, .5, 1, 2, 5, 10, 20)), logticks((.01, .1, 1, 10)), "眼高 (m，對數軸)", "地面溫差 (K，對數軸)")
     for d, c in zip((100, 1000, 10000), COLORS):
         rows = [(log10(r[1]), log10(r[5])) for r in data["spherical_grid"][1]
-                if r[0] == d and r[2] == .02 and r[5] is not None and r[5] >= .005]
+                if r[0] == d and r[2] == .02 and r[5] is not None and r[5] >= .004]
         figure.line(xy, rows, c, marks=True)
     figure.legend(1, (("100 m", NAVY), ("1 km", TEAL), ("10 km", RED)))
     return figure
@@ -138,8 +138,8 @@ def layer_plot(slide, data, previous):
     figure = Figure(slide)
     summary = risk_summary(data)
     for i, (label, bounds, ys, ylabel) in enumerate((
-        ("漏判轉向", (-0.45, 10), ticks((0, 2, 4, 6, 8, 10)), "漏判案例數（共 14 個）"),
-        ("成功追跡的轉向距離誤差", (-2.3, 2.6), logticks((.01, .1, 1, 10, 100)), "絕對誤差 P95 (m)"),
+        ("漏判轉向", (-0.55, 10), ticks((0, 2, 4, 6, 8, 10)), "漏判案例數（共 14 個）"),
+        ("成功追跡的轉向距離誤差", (-2.5, 2.6), logticks((.01, .1, 1, 10, 100)), "絕對誤差 P95 (m)"),
     )):
         xy = figure.axes(i, label, (0.85, 3.22), bounds, logticks((10, 40, 160, 640, 1280)), ys,
                          "分層數（對數軸）", ylabel)
@@ -177,9 +177,11 @@ def uncertainty_plot(slide, data, previous):
     for i, (_, lo, median, hi, _) in enumerate(data["input_budget"][1]):
         figure.line(xy, [(lo, 7 - i), (hi, 7 - i)], TEAL, marks=False)
         figure.line(xy, [(median, 7 - i)], NAVY, marks=True)
+        if hi - lo < 1e-3:
+            figure.text(xy(median + 0.35, 7 - i), "寬度 < 0.001 m", anchor="lm", color=MUTED)
     counts, bins = np.histogram([row[-1] for row in data["input_draws"][1]], bins=np.arange(80, 98.01, 1))
     upper = int(np.ceil(max(counts) / 500) * 500)
-    xy = figure.axes(1, "聯合輸入的近緣分布", (80, 98), (0, upper), ticks((80, 84, 88, 92, 96)),
+    xy = figure.axes(1, "聯合輸入的近緣分布", (79.4, 98.5), (0, upper), ticks((80, 84, 88, 92, 96)),
                      ticks(range(0, upper + 1, 500)), "表觀近緣 (m)", "模擬次數")
     for left, right, count in zip(bins, bins[1:], counts):
         if count == 0:

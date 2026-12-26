@@ -4,9 +4,9 @@
 
 ## 第二版研究交付
 
-- [詳細研究計畫](PLAN_v2.md) · [研究報告 PDF](docs/report/v2/海市蜃樓_研究報告_v2.00_20261224_REVIEW.pdf) · [LaTeX 上傳包](docs/report/v2/overleaf_upload_v2.zip)
-- [可編輯簡報及逐頁講者備忘](docs/slides/v2/海市蜃樓_研究簡報_v2.00_20261224_REVIEW.pptx)
-- [第二版驗收紀錄](docs/REVIEW_v2.md)
+- [詳細研究計畫](PLAN_v2.md) · [研究報告 PDF（v2.01）](docs/report/v2/海市蜃樓_研究報告_v2.01_20261226_REVIEW.pdf) · [LaTeX 上傳包](docs/report/v2/overleaf_upload_v2.zip)
+- [可編輯簡報及逐頁講者備忘（v2.01，字體內嵌）](docs/slides/v2/海市蜃樓_研究簡報_v2.01_20261226_REVIEW.pptx) · [簡報 PDF 備份](docs/slides/v2/海市蜃樓_研究簡報_v2.01_20261226_REVIEW.pdf)
+- [第二版驗收紀錄](docs/REVIEW_v2.md) · [逐章審查修正紀錄](docs/審查修正紀錄_v2.md)
 - 加深項目包括雙像與折疊分區、兩種剖面的反推退化、球面遠距可行性、分層漏判、公開經緯儀觀測角、敏感度和三層誤差預算。
 
 在相同字型與 Python 環境中安裝鎖定依賴後執行 `python main_v2.py`，需要 Tectonic 可執行檔。首次編譯可能需取得 LaTeX 套件。只要產出圖表、CSV、LaTeX 及簡報時可加 `--sources-only`。第二版在獨立資料夾輸出，第一版仍可用 `main.py` 重現。
@@ -33,8 +33,8 @@ python main.py --latex
 ## 交付
 
 - [執行計畫](PLAN.md) 與 [驗收紀錄](docs/REVIEW.md)
-- [書面報告](docs/report/海市蜃樓_書面報告_v1.00_20261224_REVIEW.pdf) 與 [LaTeX 上傳包](docs/report/overleaf_upload.zip)。解壓後在包的根目錄以 XeLaTeX 編譯 `main.tex`。
-- [可編輯簡報](docs/slides/海市蜃樓_課堂簡報_v1.00_20261224_REVIEW.pptx) 與 [上台講稿](docs/slides/簡報規劃與講稿.md)
+- [書面報告（v1.01）](docs/report/海市蜃樓_書面報告_v1.01_20261226_REVIEW.pdf) 與 [LaTeX 上傳包](docs/report/overleaf_upload.zip)。解壓後在包的根目錄以 XeLaTeX 編譯 `main.tex`。
+- [可編輯簡報（v1.01，字體內嵌）](docs/slides/海市蜃樓_課堂簡報_v1.01_20261226_REVIEW.pptx) · [簡報 PDF 備份](docs/slides/海市蜃樓_課堂簡報_v1.01_20261226_REVIEW.pdf) 與 [上台講稿](docs/slides/簡報規劃與講稿.md)
 
 ## 數值輸出
 

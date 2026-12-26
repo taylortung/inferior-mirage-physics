@@ -86,51 +86,61 @@ for bad_angle in (0.0, -0.001):
             raise AssertionError(("layered_turn_guard", bad_angle, use_linear))
 print("layered_turn_guard 4 passed")
 
-# Independently verify the 10 km, eye = 20 m, 5 mm turn spherical case via RK4.
+# Independently verify all feasible spherical distance cases via RK4.
 from math import atan2, exp, log1p, sin, tan
 from src.physics_core import A, EARTH_RADIUS, G, P0, R_AIR, T_INF
 
+# Verify cancellation-free spherical helpers at tiny altitude steps.
+p_check = Profile(0.1544, 0.02)
+dq_tiny = p_check.spherical_index_difference(0.005 + 1e-9, 0.005)
+dq_grad = p_check.spherical_index_gradient(0.005)
+assert dq_tiny > 0 and abs(dq_tiny / 1e-9 - dq_grad) / dq_grad < 1e-5, ("sph_tiny_diff", dq_tiny, dq_grad)
+print("spherical_helper_precision passed")
+
 with (root / "data/processed/distance.csv").open(encoding="utf-8-sig", newline="") as file:
-    sph_row = next(
+    sph_rows = [
         r for r in csv.DictReader(file)
-        if r["geometry"] == "sphere" and float(r["apparent_m"]) == 10000.0
-        and float(r["eye_m"]) == 20.0 and float(r["turn_height_m"]) == 0.005
-    )
-dt_sph = float(sph_row["delta_t_k"])
-expected_x_turn = float(sph_row["turn_distance_m"])
-phi_sph = 10000.0 / EARTH_RADIUS
-beta_sph = atan2(20.0 + 2 * EARTH_RADIUS * sin(phi_sph / 2) ** 2, EARTH_RADIUS * sin(phi_sph))
+        if r["geometry"] == "sphere" and r["delta_t_k"]
+    ]
+assert len(sph_rows) == 6
+for sph_row in sph_rows:
+    d_app = float(sph_row["apparent_m"])
+    eye_sph = float(sph_row["eye_m"])
+    z_turn_exp = float(sph_row["turn_height_m"])
+    dt_sph = float(sph_row["delta_t_k"])
+    expected_x_turn = float(sph_row["turn_distance_m"])
+    phi_sph = d_app / EARTH_RADIUS
+    beta_sph = atan2(eye_sph + 2 * EARTH_RADIUS * sin(phi_sph / 2) ** 2, EARTH_RADIUS * sin(phi_sph))
 
+    def sph_rhs(zv, av, dt=dt_sph):
+        zc = max(zv, 0.0)
+        temp = T_INF + dt * exp(-zc / 0.02)
+        dtemp = -(dt / 0.02) * exp(-zc / 0.02)
+        exc = dt / T_INF
+        integ = (zc + 0.02 * (log1p(exc * exp(-zc / 0.02)) - log1p(exc))) / T_INF
+        press = P0 * exp(-G * integ / R_AIR)
+        dpress = -press * G / (R_AIR * temp)
+        idx = 1.0 + A * press / temp
+        didx = A * (dpress * temp - press * dtemp) / (temp * temp)
+        radius = EARTH_RADIUS + zv
+        return (radius / EARTH_RADIUS) * tan(av), (radius / EARTH_RADIUS) * (didx / idx) + 1.0 / EARTH_RADIUS
 
-def sph_rhs(zv, av):
-    zc = max(zv, 0.0)
-    temp = T_INF + dt_sph * exp(-zc / 0.02)
-    dtemp = -(dt_sph / 0.02) * exp(-zc / 0.02)
-    exc = dt_sph / T_INF
-    integ = (zc + 0.02 * (log1p(exc * exp(-zc / 0.02)) - log1p(exc))) / T_INF
-    press = P0 * exp(-G * integ / R_AIR)
-    dpress = -press * G / (R_AIR * temp)
-    idx = 1.0 + A * press / temp
-    didx = A * (dpress * temp - press * dtemp) / (temp * temp)
-    radius = EARTH_RADIUS + zv
-    return (radius / EARTH_RADIUS) * tan(av), (radius / EARTH_RADIUS) * (didx / idx) + 1.0 / EARTH_RADIUS
-
-
-sx, sz, sa, sh = 0.0, 20.0, -beta_sph, 1.0
-found_turn = None
-while sx < 9200.0:
-    k1z, k1a = sph_rhs(sz, sa)
-    k2z, k2a = sph_rhs(sz + sh * k1z / 2, sa + sh * k1a / 2)
-    k3z, k3a = sph_rhs(sz + sh * k2z / 2, sa + sh * k2a / 2)
-    k4z, k4a = sph_rhs(sz + sh * k3z, sa + sh * k3a)
-    sz_new = sz + sh * (k1z + 2 * k2z + 2 * k3z + k4z) / 6
-    sa_new = sa + sh * (k1a + 2 * k2a + 2 * k3a + k4a) / 6
-    if sa < 0.0 <= sa_new:
-        frac = -sa / (sa_new - sa)
-        found_turn = (sx + sh * frac, sz + frac * (sz_new - sz))
-        break
-    sx, sz, sa = sx + sh, sz_new, sa_new
-assert found_turn is not None
-assert abs(found_turn[0] - expected_x_turn) < 0.05, ("sph_x_turn", found_turn, expected_x_turn)
-assert abs(found_turn[1] - 0.005) < 1e-4, ("sph_z_turn", found_turn)
-print("spherical_10km_rk4 passed", round(found_turn[0], 3), round(found_turn[1], 6))
+    sh = 0.25 if d_app <= 1000.0 else 1.0
+    sx, sz, sa = 0.0, eye_sph, -beta_sph
+    found_turn = None
+    while sx < expected_x_turn + 50.0:
+        k1z, k1a = sph_rhs(sz, sa)
+        k2z, k2a = sph_rhs(sz + sh * k1z / 2, sa + sh * k1a / 2)
+        k3z, k3a = sph_rhs(sz + sh * k2z / 2, sa + sh * k2a / 2)
+        k4z, k4a = sph_rhs(sz + sh * k3z, sa + sh * k3a)
+        sz_new = sz + sh * (k1z + 2 * k2z + 2 * k3z + k4z) / 6
+        sa_new = sa + sh * (k1a + 2 * k2a + 2 * k3a + k4a) / 6
+        if sa < 0.0 <= sa_new:
+            frac = -sa / (sa_new - sa)
+            found_turn = (sx + sh * frac, sz + frac * (sz_new - sz))
+            break
+        sx, sz, sa = sx + sh, sz_new, sa_new
+    assert found_turn is not None, ("sph_no_turn", d_app, eye_sph, z_turn_exp)
+    assert abs(found_turn[0] - expected_x_turn) < 1e-3, ("sph_x_turn", d_app, z_turn_exp, found_turn, expected_x_turn)
+    assert abs(found_turn[1] - z_turn_exp) < 1e-5, ("sph_z_turn", d_app, z_turn_exp, found_turn)
+print("spherical_all_6_rk4 passed")

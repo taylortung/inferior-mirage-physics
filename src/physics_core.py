@@ -59,14 +59,47 @@ class Profile:
         extra = loss * te / (ne - 1 - loss)
         return -self.scale * log(exp(-eye / self.scale) + extra / self.delta_t)
 
-    def normalized_spherical_index(self, z):
+    def hydrostatic_pressure(self, z):
         # Integral of 1/T from 0 to z in the hydrostatic pressure equation.
         excess = self.delta_t / self.ambient
         integral = (
             z + self.scale * (log1p(excess * exp(-z / self.scale)) - log1p(excess))
         ) / self.ambient
-        pressure = self.pressure * exp(-G * integral / R_AIR)
-        return (1.0 + A * pressure / self.temperature(z)) * (1 + z / EARTH_RADIUS)
+        return self.pressure * exp(-G * integral / R_AIR)
+
+    def normalized_spherical_index(self, z):
+        return (1.0 + A * self.hydrostatic_pressure(z) / self.temperature(z)) * (1 + z / EARTH_RADIUS)
+
+    def spherical_index_difference(self, upper, lower):
+        """Compute Q(upper) - Q(lower) without catastrophic cancellation."""
+        tu, tl = self.temperature(upper), self.temperature(lower)
+        pl = self.hydrostatic_pressure(lower)
+        nl = 1.0 + A * pl / tl
+        excess = self.delta_t / self.ambient
+        delta_z = upper - lower
+        integral = (
+            delta_z + self.scale * (
+                log1p(excess * exp(-upper / self.scale))
+                - log1p(excess * exp(-lower / self.scale))
+            )
+        ) / self.ambient
+        delta_p = pl * expm1(-G * integral / R_AIR)
+        delta_t_lu = (
+            self.delta_t * exp(-lower / self.scale)
+            * -expm1(-delta_z / self.scale)
+        )
+        delta_n = A * (delta_p * tl + pl * delta_t_lu) / (tu * tl)
+        return delta_n * (1 + upper / EARTH_RADIUS) + nl * delta_z / EARTH_RADIUS
+
+    def spherical_index_gradient(self, z):
+        """Exact analytic dQ/dz for Q(z) = n(z) * (1 + z / R)."""
+        t = self.temperature(z)
+        p = self.hydrostatic_pressure(z)
+        dt_dz = -(self.delta_t / self.scale) * exp(-z / self.scale)
+        dp_dz = -p * G / (R_AIR * t)
+        n = 1.0 + A * p / t
+        dn_dz = A * (dp_dz * t - p * dt_dz) / (t * t)
+        return dn_dz * (1 + z / EARTH_RADIUS) + n / EARTH_RADIUS
 
 
 def bisect(function, lo, hi):
@@ -170,10 +203,13 @@ def trace(index_and_gradient, eye, angle, distance, step):
         discriminant = c2 * c2 - 3 * c3 * c1
         minimum_t = None
         if discriminant >= 0:
-            if abs(c3) > 1e-20:
-                minimum_t = (-c2 + sqrt(discriminant)) / (3 * c3)
-            elif c2 > 0:
-                minimum_t = -c1 / (2 * c2)
+            root_disc = sqrt(discriminant)
+            if c2 >= 0:
+                denom = c2 + root_disc
+                if denom > 0:
+                    minimum_t = -c1 / denom
+            elif c3 != 0:
+                minimum_t = (-c2 + root_disc) / (3 * c3)
         interior_hit = (minimum_t is not None and 0 < minimum_t < 1
                         and height_at(minimum_t) <= 0)
         if z_new <= 0 or interior_hit:
@@ -203,7 +239,7 @@ def apparent_conditions(distance, eye, turn_height, scale, *, sphere):
         profile = Profile(delta_t, scale)
         if sphere:
             ne = profile.normalized_spherical_index(eye)
-            return ne - profile.normalized_spherical_index(turn_height) - 2 * ne * sin(angle / 2) ** 2
+            return profile.spherical_index_difference(eye, turn_height) - 2 * ne * sin(angle / 2) ** 2
         return profile.index_difference(eye, turn_height) - 2 * profile.index(eye) * sin(angle / 2) ** 2
 
     if residual(0) > 0 or residual(70) < 0:

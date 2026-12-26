@@ -54,19 +54,20 @@ def distance_rows():
                         residual = profile.index_difference(eye, turn) - 2 * profile.index(eye) * sin(angle / 2) ** 2
                     else:
                         q = profile.normalized_spherical_index(turn)
-                        residual = profile.normalized_spherical_index(eye) - q - (
+                        residual = profile.spherical_index_difference(eye, turn) - (
                             2 * profile.normalized_spherical_index(eye) * sin(angle / 2) ** 2
                         )
                         # d(Rφ)/dz = (R/r)q/sqrt(Q(z)^2-q²).
                         panels = 4096
                         du = sqrt(eye - turn) / panels
-                        gradient = (profile.normalized_spherical_index(turn + 1e-5) - q) / 1e-5
+                        gradient = profile.spherical_index_gradient(turn)
                         total = 2 * q / (1 + turn / EARTH_RADIUS) / sqrt(2 * q * gradient)
                         for j in range(1, panels + 1):
                             u = j * du
                             z = turn + u * u
+                            diff = profile.spherical_index_difference(z, turn)
                             value = profile.normalized_spherical_index(z)
-                            integrand = 2 * u * q / ((1 + z / EARTH_RADIUS) * sqrt((value - q) * (value + q)))
+                            integrand = 2 * u * q / ((1 + z / EARTH_RADIUS) * sqrt(diff * (value + q)))
                             weight = 1 if j == panels else (4 if j % 2 else 2)
                             total += weight * integrand
                         x_turn = total * du / 3

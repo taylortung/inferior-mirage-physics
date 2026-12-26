@@ -27,11 +27,11 @@ class Figure:
     def __init__(self, slide, panels=2):
         self.slide = slide
         self.width = (2070 if panels == 2 else 1320) if slide else (1550 if panels == 2 else 1140)
-        self.height = 825 if slide else 590
+        self.height = 860 if slide else 650
         self.image = Image.new("RGB", (self.width, self.height), PAPER if slide else "white")
         self.draw = ImageDraw.Draw(self.image)
-        self.regular = ImageFont.truetype(font_path(), 40 if slide else 29)
-        self.bold = ImageFont.truetype(font_path(True), 45 if slide else 34)
+        self.regular = ImageFont.truetype(font_path(), 38 if slide else 29)
+        self.bold = ImageFont.truetype(font_path(True), 44 if slide else 34)
         self.panel_width = self.width / panels
 
     def text(self, xy, label, *, anchor="mm", color=NAVY, bold=False):
@@ -39,11 +39,11 @@ class Figure:
 
     def axes(self, panel, title, x_range, y_range, x_ticks, y_ticks, xlabel, ylabel, *, margin=None):
         if margin is None:
-            margin = 108 if self.slide else 83
+            margin = 118 if self.slide else 90
         x0 = margin + panel * self.panel_width
         x1 = (panel + 1) * self.panel_width - 46
-        y0 = 135 if self.slide else 104
-        y1 = self.height - (155 if self.slide else 108)
+        y0 = 142 if self.slide else 114
+        y1 = self.height - (196 if self.slide else 150)
 
         def xy(x, y):
             return (
@@ -51,18 +51,18 @@ class Figure:
                 y1 - (y - y_range[0]) * (y1 - y0) / (y_range[1] - y_range[0]),
             )
 
-        self.text((x0, 26), title, anchor="lt", bold=True)
-        self.text((x0, y0 - 18), ylabel, anchor="lb", color=MUTED)
+        self.text((x0, 22 if self.slide else 20), title, anchor="lt", bold=True)
+        self.text((x0, y0 - (18 if self.slide else 16)), ylabel, anchor="lb", color=MUTED)
         for y, label in y_ticks:
             _, yp = xy(0, y)
             self.draw.line((x0, yp, x1, yp), fill=GRID, width=2)
-            self.text((x0 - 11, yp), label, anchor="rm", color=MUTED)
+            self.text((x0 - (14 if self.slide else 12), yp), label, anchor="rm", color=MUTED)
         for x, label in x_ticks:
             xp, _ = xy(x, 0)
             self.draw.line((xp, y1, xp, y1 + 8), fill=MUTED, width=2)
-            self.text((xp, y1 + 13), label, anchor="mt", color=MUTED)
+            self.text((xp, y1 + (14 if self.slide else 12)), label, anchor="mt", color=MUTED)
         self.draw.line((x0, y0, x0, y1, x1, y1), fill=MUTED, width=3)
-        self.text(((x0 + x1) / 2, y1 + (65 if self.slide else 48)), xlabel, color=MUTED)
+        self.text(((x0 + x1) / 2, y1 + (86 if self.slide else 68)), xlabel, color=MUTED)
         return xy
 
     def line(self, xy, data, color, *, marks=False):
@@ -83,8 +83,8 @@ class Figure:
             self.draw.line(points, fill=color, width=4)
 
     def legend(self, panel, entries):
-        x = panel * self.panel_width + (108 if self.slide else 83)
-        y = self.height - (38 if self.slide else 25)
+        x = panel * self.panel_width + (118 if self.slide else 90)
+        y = self.height - (42 if self.slide else 30)
         for label, color in entries:
             self.draw.line((x, y, x + 25, y), fill=color, width=6)
             self.text((x + 34, y), label, anchor="lm")
